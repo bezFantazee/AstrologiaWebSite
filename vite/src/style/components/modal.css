@@ -1,0 +1,126 @@
+.modal-overlay{
+    display: none;
+    border-radius: 30px;
+    width: clamp(354px, calc(255.2px + 25.333vw), 620px);
+    min-height: 520px;
+    height: 88vh;
+    box-shadow: 0 4px 25px 6px rgba(0, 0, 0, 0.25);
+    background: rgba(191, 201, 179, 0.65);
+    backdrop-filter: blur(15px);
+
+    flex-direction: column;
+    align-items: center;
+
+    padding: 24px 14px;
+
+    z-index: 2000;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.modal-overlay.active {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 30px;
+    padding: 5px;
+
+    background: linear-gradient(0.45turn, #ffffff, #f8c9c9, #cf968e);
+
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+
+.modal-title {
+    color: var(--on-primary-color);
+    text-align: center;
+}
+
+.modal-text{
+    margin-top: 22px;
+    border-radius: 24px;
+    background-color: var(--secondary-color);
+    width: 96%;
+    padding: 8px 16px 24px;
+    text-align: justify;
+
+    max-height: 78%;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.modal-text::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-text::-webkit-scrollbar-thumb {
+    background: var(--on-primary-color);
+    border-radius: 10px;
+}
+
+.modal-text b {
+    color: var(--on-secondary-color);
+}
+
+.modal-buttons{
+    margin-top: auto;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+
+    width: 100%;
+}
+
+.modal-button{
+    position: relative;
+}
+
+.modal-close-button{
+    display: block;
+    width: 54px;
+    height: 54px;
+    transform: scale(1);
+
+    cursor: pointer;
+}
+
+.modal-close-button:active{
+    transform: scale(0.85);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    } to {
+        opacity: 1;
+    }
+}
+
+div#custom-alert div.modal-text ul { 
+    list-style: disc inside !important;
+    margin-left: 0 !important;   
+    padding-left: 0;
+    text-align: left;
+}
+
+div#custom-alert div.modal-text ul li {
+    display: list-item !important;
+    list-style: disc inside !important;
+    margin-bottom: 5px;
+}
+
+div#custom-alert div.modal-text ul li::marker {
+    color: var(--on-primary-color);
+}
+

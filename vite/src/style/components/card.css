@@ -1,0 +1,25 @@
+.card {
+    background-color: var(--secondary-color);
+    padding: clamp(36px, calc(29.455px + 2.045vw), 54px) 33px;
+    border-radius: clamp(55px, calc(38.636px + 5.114vw), 100px);
+
+    box-shadow: 0 0 15px 0 rgba(0, 0, 0, 0.25);
+}
+
+.card-title {
+    color: var(--on-primary-color);
+    text-align: center;
+    font-size: clamp(24px, calc(18.909px + 1.591vw), 38px);
+    margin-bottom: clamp(22px, calc(18.727px + 1.023vw), 31px);
+}
+
+.card-button {
+    border-radius: 19px;
+    font-family: 'poiret-one';
+    color: white;
+    text-transform: uppercase;
+    background-color: var(--on-primary-color);
+
+    display: block;
+    margin: auto;
+}

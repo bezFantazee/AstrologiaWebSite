@@ -1,0 +1,31 @@
+import { renderPurpose } from './ui.js';
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const profilePurposeText = document.getElementById('purpose-text');
+    if(!profilePurposeText){
+        console.log("Место для вставки предназначения не найдено");
+        return;
+    } 
+
+    try {
+        const response = await fetch('core/get-purpose.php');
+        if (!response.ok) {
+            throw new Error(`Ошибка сервера: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+            const html = renderPurpose(data);
+
+            profilePurposeText.innerHTML = html;
+        } else {
+            const html = `<p class="base-text">${data.error}</p>`;
+            profilePurposeText.innerHTML = html;
+        }
+
+    } catch (error) {
+        console.error("Ошибка загрузки профиля:", error);
+        profilePurposeText.innerHTML = `<p class="base-text">Не удалось загрузить данные. Попробуйте позже.</p>`;
+    }
+});

@@ -1,0 +1,3 @@
+.main-text-section-title {
+    margin-bottom: clamp(19px, calc(14.273px + 1.477vw), 32px);
+}

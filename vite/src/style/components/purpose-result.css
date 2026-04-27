@@ -1,0 +1,13 @@
+.purpose-result {
+    opacity: 0;
+
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 3s cubic-bezier(.2,.8,.2,1), opacity 2s cubic-bezier(.2,.8,.2,1);
+
+    padding: 85px 0 0;
+}
+
+.purpose-result.active {
+    opacity: 1;
+}

@@ -1,0 +1,46 @@
+.auth-card {
+    min-height: clamp(26.25rem, 24.3rem + 8vw, 31.5rem);
+    width: 90%;
+    margin-top: 30px;
+    box-shadow: 0 0 25px 0 white;
+
+    position: relative;
+}
+
+.auth-card form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.auth-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: clamp(55px, calc(38.636px + 5.114vw), 100px);
+    padding: 5px;
+
+    background: linear-gradient(0.45turn, #f3d9d9, #cf968e);
+
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+
+.auth-card-input {
+    width: clamp(16.5rem, 13.714rem + 11.429vw, 24rem);
+}
+
+.auth-card-label {
+    display: inline-block;
+    margin-bottom: clamp(6px, calc(4.545px + 0.455vw), 10px);
+    font-size: clamp(16px, calc(13.818px + 0.682vw), 22px);
+}
+
+.auth-card-button{
+    margin-top: auto;
+    margin-bottom: 4%;
+}

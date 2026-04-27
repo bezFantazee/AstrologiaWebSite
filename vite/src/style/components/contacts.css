@@ -1,0 +1,13 @@
+.contacts-title {
+    margin-top: 122px;
+    font-size: 24px;
+}
+
+.contact-container {
+    margin-top: 34px;
+    margin-bottom: 52px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+}

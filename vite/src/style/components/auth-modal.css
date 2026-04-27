@@ -1,0 +1,28 @@
+.auth-modal {
+    display: flex;
+
+    background-color: var(--secondary-color);
+    border-radius: 10px;
+    padding: 5px;
+
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+
+    width: 100%;
+
+    position: relative;
+    z-index: 5000;
+}
+
+.auth-modal.active{
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    } to {
+        opacity: 1;
+    }
+}

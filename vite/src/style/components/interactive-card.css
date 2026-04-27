@@ -1,0 +1,98 @@
+.interactive-card-section {
+    margin-top: 121px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.interactive-card{
+    height: clamp(504px, calc(436.727px + 21.023vw), 689px);
+    position: relative;
+}
+
+.interactive-card-input-form{
+    margin-bottom: 19px;
+}
+
+.interactive-card-label{
+    display: inline-block;
+    margin-bottom: clamp(6px, calc(4.545px + 0.455vw), 10px);
+    font-size: clamp(16px, calc(13.818px + 0.682vw), 22px);
+}
+
+.interactive-card-moon {
+    background: url("../../assets/moon.png") center/120% no-repeat;
+    height: clamp(219px, calc(168.818px + 15.682vw), 357px);
+    width: clamp(219px, calc(168.818px + 15.682vw), 357px);
+    border-radius: 50%;
+    opacity: 80%;
+    position: absolute;
+    bottom: 0;
+    box-shadow: 0 0 15px 0 rgba(0, 0, 0, 0.25);
+
+    transform: translateY(35%);
+
+    transition: transform 3s cubic-bezier(.2,.8,.2,1);
+}
+
+.moon-text {
+    color: #fff;
+    font-size: clamp(24px, calc(21.091px + 0.909vw), 32px);
+    text-align: center;
+    position: absolute;
+    opacity: 1;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.moon-arrow {
+    display: none;
+
+    position: absolute;
+    top: 22%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    border-top: 3px solid #fff;
+    border-right: 3px solid #fff;
+    transform: translateX(-50%) rotate(-45deg);
+    transition: transform 0.3s ease;
+}
+
+.interactive-card-moon.is-collapsed .moon-arrow {
+    transform: translateX(-50%) rotate(135deg);
+}
+
+.interactive-card-moon.active .moon-arrow {
+    display: block;
+}
+
+.interactive-card-moon.is-open {
+    transform: translateY(clamp(219px, calc(168.818px + 15.682vw), 357px));
+}
+
+.save-purpose-button {
+    display: none;
+    position: relative;
+    top: clamp(15px, calc(7.571px + 1.905vw), 35px);
+}
+
+.save-purpose-button.active {
+    display: block;
+}
+
+@media(min-width: 750px){
+    .interactive-card-moon{
+        left: -30%;
+        transform: translateY(35%);
+    }
+
+    .interactive-card-button{
+        position: absolute;
+        bottom: 10%;
+        right: 10%;
+    }
+}

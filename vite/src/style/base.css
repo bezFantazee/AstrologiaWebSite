@@ -1,0 +1,114 @@
+:root {
+    --primary-clor: #F8C9C9;
+    --secondary-color: #F6EEE8;
+    --tetriary-color: #BFC9B3;
+
+    --on-primary-color: #CE968E;
+    --on-secondary-color: #433626;
+    --on-tetriary-color: #F6EEE8;
+}
+
+@font-face {
+    font-family: 'oranienbaum';
+    src: url('../assets/fonts/Oranienbaum/Oranienbaum-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'poiret-one';
+    src: url('../assets/fonts/Poiret_One/PoiretOne-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+body{
+    background: linear-gradient(225deg, #f8caca 0%, #fff7dc 100%);
+    color: #000000;
+
+}
+
+.container {
+    width: clamp(340px, calc(143.636px + 61.364vw), 880px);
+
+    margin: 0 auto;
+    padding: 0 16px;
+    display:flex;
+    flex-direction: column;
+    align-items: center;
+
+    position:relative;
+}
+
+.base-title {
+    position: relative;
+
+    font-family: 'oranienbaum';
+    font-size: clamp(24px, calc(18.909px + 1.591vw), 38px);
+    color: var(--on-secondary-clor);
+    text-align: start;
+
+    z-index: 10;
+}
+
+.base-text {
+    position: relative;
+
+    font-family: 'poiret-one';
+    font-size: clamp(16px, calc(11.636px + 1.364vw), 28px);
+    text-align: justify;
+
+    z-index: 10;
+}
+
+.base-small-text {
+    position: relative;
+
+    font-family: 'poiret-one';
+    font-size: clamp(0.813rem, 0.487rem + 1.333vw, 1.688rem);
+    text-align: justify;
+
+    z-index: 10;
+}
+
+.base-form {
+    display: block;
+    padding: 8px 8px 4px 8px;
+    border-radius: 13px;
+    width: 75%;
+
+    background-color: #d9d9d9;
+}
+
+.base-ul { 
+    list-style: disc inside !important;
+    margin-left: 0 !important;   
+    padding-left: 0;
+    text-align: left;
+}
+
+.base-li {
+    display: list-item !important;
+    list-style: disc inside !important;
+    margin-bottom: 5px;
+}
+
+.base-li::marker {
+    color: var(--on-primary-color);
+}
+
+::placeholder {
+    color: #fff;
+    font-family: 'poiret-one';
+    font-size: 16px;
+}
+
+#about,
+#calculator,
+#profile-info,
+#purpose,
+#contacts {
+    scroll-margin-top: clamp(57px, calc(49.2px + 2vw), 78px);
+}
