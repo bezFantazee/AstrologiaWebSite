@@ -1,0 +1,5 @@
+RewriteEngine On
+
+RewriteBase /astrologiaWebSite/
+
+RewriteRule ^api/(.*)$ api/index.php [QSA,L]

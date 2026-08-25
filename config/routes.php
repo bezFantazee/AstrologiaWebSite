@@ -2,6 +2,7 @@
 
 use App\Controllers\PurposeController;
 use App\Routing\Router;
+use App\Controllers\AuthController;
 
 return function (Router $router): void {
     $router->get(
@@ -11,7 +12,7 @@ return function (Router $router): void {
 
     $router->get(
         '/api/purpose/get',
-        [PurposeController::class, 'get']
+        [PurposeController::class, 'getForUser']
     );
 
     $router->post(
@@ -22,5 +23,15 @@ return function (Router $router): void {
     $router->post(
         '/api/purpose/save',
         [PurposeController::class, 'save']
+    );
+
+    $router->post(
+        '/api/auth.php',
+        [AuthController::class, 'login']
+    );
+
+    $router->post(
+        '/api/register.php',
+        [AuthController::class, 'register']
     );
 };

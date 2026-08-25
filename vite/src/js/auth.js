@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (event.target && event.target.id === 'auth-button' || event.target.closest('#auth-button')) {
             try {
                 console.log('click');
-                const response = await fetch('/astrologiaWebSite/api/purpose/status.php');
+                const response = await fetch('/astrologiaWebSite/api/purpose/status');
                 const data = await response.json();
                 console.log(data);
 
@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const formData = new FormData(form);
             formData.append('login', '1');
 
-            const response = await fetch('/astrologiaWebSite/api/auth.php', {
+            const response = await fetch('/astrologiaWebSite/api/auth', {
                 method: 'POST',
                 body: formData
             });

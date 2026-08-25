@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const response = await fetch(
-                '/astrologiaWebSite/api/register.php',
+                '/astrologiaWebSite/api/register',
                 {
                     method: 'POST',
                     body: formData

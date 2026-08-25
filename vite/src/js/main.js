@@ -101,7 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
             formData.append('ajax', '1');
 
             try {
-                const data = await postForm('api/purpose/calculate.php', formData);
+                const data = await postForm('api/purpose/calculate', formData);
                 const container = document.getElementById('purpose-result');
                 const moon = document.getElementById('card-moon');
                 const authBtn = document.getElementById('auth-button');

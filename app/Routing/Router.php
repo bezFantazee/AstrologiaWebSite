@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Routing;
 
 use App\Http\Response;
+use App\Container\Container;
 
 class Router {
     public function __construct(
@@ -32,13 +33,25 @@ class Router {
         );
     }
 
-    public function dispatch(): void {
-        $method = $_SERVER['REQUEST_METHOD'];
-
+    private function getPath(): string {
         $path = parse_url(
             $_SERVER['REQUEST_URI'],
             PHP_URL_PATH
         );
+
+        $basePath = '/astrologiaWebSite';
+
+        if (str_starts_with($path, $basePath)) {
+            $path = substr($path, strlen($basePath));
+        }
+
+        return $path ?: '/';
+    }
+
+    public function dispatch(): void {
+        $method = $_SERVER['REQUEST_METHOD'];
+
+        $path = $this->getPath();
 
         foreach ($this->routes as $route) {
             if (!$route->matches($method, $path)) {
