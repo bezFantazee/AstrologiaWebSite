@@ -1,0 +1,64 @@
+<?php
+declare(strict_types=1);
+namespace App\Routing;
+
+use App\Http\Response;
+
+class Router {
+    public function __construct(
+        private Container $container
+    ) {}
+
+    private array $routes = [];
+
+    public function get(string $path, array $handler): void {
+        $this->addRoute('GET', $path, $handler);
+    }
+
+    public function post(string $path, array $handler): void {
+        $this->addRoute('POST', $path, $handler);
+    }
+
+    private function addRoute(
+        string $method,
+        string $path,
+        array $handler
+    ): void {
+        $this->routes[] = new Route(
+            $method,
+            $path,
+            $handler[0],
+            $handler[1]
+        );
+    }
+
+    public function dispatch(): void {
+        $method = $_SERVER['REQUEST_METHOD'];
+
+        $path = parse_url(
+            $_SERVER['REQUEST_URI'],
+            PHP_URL_PATH
+        );
+
+        foreach ($this->routes as $route) {
+            if (!$route->matches($method, $path)) {
+                continue;
+            }
+
+            $controller = $this->container->get(
+                $route->getController()
+            );
+
+            $action = $route->getAction();
+
+            $controller->$action();
+
+            return;
+        }
+        
+        Response::json([
+            'success' => false,
+            'error' => 'Маршрут не найден'
+        ], 404);
+    }
+}
