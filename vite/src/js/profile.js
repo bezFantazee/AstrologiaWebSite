@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } 
 
     try {
-        const response = await fetch('core/get-purpose.php');
+        const response = await fetch('/astrologiaWebSite/api/purpose/get.php');
         if (!response.ok) {
             throw new Error(`Ошибка сервера: ${response.status}`);
         }

@@ -16,7 +16,7 @@ session_start();
 </head>
 <body>
     <?php
-    require __DIR__ . '/core/router.php';
+    require __DIR__ . '/app/Routing/Router.php';
     ?>
 
     <script type="module" src="http://localhost:5173/js/main.js"></script>

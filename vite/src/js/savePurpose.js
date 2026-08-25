@@ -18,7 +18,7 @@ function openConfirmModal(axisId, birthDatetime) {
 
 async function saveAxis(axisId, birthDatetime) {
     try {
-        const response = await fetch('/astrologiaWebSite/core/save-axis.php', {
+        const response = await fetch('/astrologiaWebSite/api/purpose/save.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

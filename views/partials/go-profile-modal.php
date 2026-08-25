@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/../db.php';
+require_once __DIR__ . '/../../config/bootstrap.php';
 
 $stmt = $pdo->prepare("SELECT username, email, birth_datetime, timezone_name FROM users WHERE id = ?");
 $stmt->execute([$_SESSION['user_id']]);

@@ -1,5 +1,5 @@
 <?php
-session_start();
+/*session_start();
 require __DIR__ . './../db.php';
 
 $error = '';
@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
         }
    }
 
-   $email = $_POST['email'] ?? '';
+   $email = $_POST['email'] ?? '';*/
 ?>
 
 <!DOCTYPE html>
@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
 <div class="container">
     <div class="card auth-card">
         <h2 class="base-title card-title">Авторизация</h2>
-        <form id="loginForm" action="login.php" method="post">
+        <form id="loginForm" action="api/auth.php" method="post">
             <label class="base-text auth-card-label" for="email">Электронная почта:</label>
             <input 
             class="base-form input-form auth-card-input" 

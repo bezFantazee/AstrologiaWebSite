@@ -1,4 +1,10 @@
 <?php
+declare(strict_types=1);
+namespace App\Infrastructure;
+
+use Exception;
+use DateTime;
+
 class SwissEphemeris{
     private string $swetestPath;
     private string $ephePath;

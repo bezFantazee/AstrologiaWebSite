@@ -1,21 +1,3 @@
-<?php
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
-require __DIR__ . './../db.php';
-require_once __DIR__ . '/../services/axisService.php';
-
-if(!isset($_SESSION['user_id'])) {
-    header("LOcation: login.php");
-    exit();
-}
-
-$stmt = $pdo->prepare("SELECT username, email, birth_datetime, timezone_name FROM users WHERE id = ?");
-$stmt->execute([$_SESSION['user_id']]);
-
-$user = $stmt->fetch(PDO::FETCH_ASSOC);
-?>
-
 <main>
     <div class="container profile-container">
         <h1 id="profile-info" class="base-title profile-title hidden">Профиль пользователя</h1>

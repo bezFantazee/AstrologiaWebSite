@@ -13,6 +13,10 @@ $menus = [
         ['#profile-info', 'Профиль'],
         ['#purpose', 'Ваше предназначение'],
         ['#contacts', 'Контакты'],
+    ],
+    'services' => [
+        ['#services', 'Услуги'],
+        ['#contacts', 'Контакты'],
     ]
 ];
 ?>
@@ -89,12 +93,12 @@ $menus = [
 
                         <nav>
                             <ul class="nav">
-                                <!-- <li><a href="!#" id="nav-link-1" class="nav-link slide-out-1">ссылка навиагции</a></li>
-                                <li><a href="!#" id="nav-link-2" class="nav-link slide-out-2">ссылка навигации</a></li>
-                                <li><a href="!#" id="nav-link-3" class="nav-link slide-out-3">ссылка навигации</a></li> -->
                                 <?php foreach ($menus[$page] ?? [] as $index => $item): ?>
                                     <li>
-                                        <a href="<?=  $item[0] ?>" id="nav-link-<?= $index + 1 ?>" class="nav-link slide-out-<?= $index + 1?>">
+                                        <a
+                                            href="<?= $item[0] ?>"
+                                            class="nav-link slide-out-<?= $index + 1 ?>"
+                                        >
                                             <?= $item[1] ?>
                                         </a>
                                     </li>

@@ -11,13 +11,13 @@ if(!in_array($page, $allowedPages)) {
     $page = 'main';
 }
 
-include __DIR__ . '/../partials/header.php';
+include __DIR__ . '/../../views/partials/header.php';
 
 //защита страниц
 if($page === 'profile' && !isset($_SESSION['user_id'])) {
-    include __DIR__ . '/../pages/login.php';
+    include __DIR__ . '/../../views/pages/login.php';
 } else {
-   $file = __DIR__ . '/../pages/' . $page . '.php';
+   $file = __DIR__ . '/../../views/pages/' . $page . '.php';
 
     if (file_exists($file)) {
         include $file;
@@ -26,4 +26,4 @@ if($page === 'profile' && !isset($_SESSION['user_id'])) {
     }
 }
 
-include __DIR__ . '/../partials/footer.php';
+include __DIR__ . '/../../views/partials/footer.php';

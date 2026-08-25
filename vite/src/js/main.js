@@ -22,15 +22,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     //hamburger menu animation
     const hamburgerMenu = document.querySelector('#ham');
-    const nav1 = document.querySelector('#nav-link-1');
-    const nav2 = document.querySelector('#nav-link-2');
-    const nav3 = document.querySelector('#nav-link-3');
-    const navItems = [nav1, nav2, nav3];
+    const navItems = document.querySelectorAll('.nav-link');
 
     function navAnimation(val1, val2) {
         navItems.forEach((nav, i) => {
-            nav.classList.replace(`slide-${val1}-${i+1}`,
-                `slide-${val2}-${i+1}`
+            nav.classList.replace(
+                `slide-${val1}-${i + 1}`,
+                `slide-${val2}-${i + 1}`
             );
         });
     }
@@ -103,7 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
             formData.append('ajax', '1');
 
             try {
-                const data = await postForm('api/calculatePurpose.php', formData);
+                const data = await postForm('api/purpose/calculate.php', formData);
                 const container = document.getElementById('purpose-result');
                 const moon = document.getElementById('card-moon');
                 const authBtn = document.getElementById('auth-button');
