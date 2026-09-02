@@ -26,12 +26,12 @@ return function (Router $router): void {
     );
 
     $router->post(
-        '/api/auth.php',
+        '/api/auth',
         [AuthController::class, 'login']
     );
 
     $router->post(
-        '/api/register.php',
+        '/api/register',
         [AuthController::class, 'register']
     );
 };
