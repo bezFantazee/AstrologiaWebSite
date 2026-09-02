@@ -1,29 +1,38 @@
 <?php
-$page = $_GET['page'] ?? 'main';
+declare(strict_types=1);
 
-$allowedPages = [
-    'main',
-    'profile',
-    'services'
-];
+use App\Container\Container;
+use App\Controllers\MainController;
+use App\Controllers\ProfileController;
+use App\Controllers\ServicesController;
 
-if(!in_array($page, $allowedPages)) {
-    $page = 'main';
-}
+return function (Container $container): void {
+    $page = $_GET['page'] ?? 'main';
 
-include __DIR__ . '/../../views/partials/header.php';
+    $routes = [
+        'main' => [
+            MainController::class,
+            'index'
+        ],
 
-//защита страниц
-if($page === 'profile' && !isset($_SESSION['user_id'])) {
-    include __DIR__ . '/../../views/pages/login.php';
-} else {
-   $file = __DIR__ . '/../../views/pages/' . $page . '.php';
+        'profile' => [
+            ProfileController::class,
+            'index'
+        ],
 
-    if (file_exists($file)) {
-        include $file;
-    } else {
-        echo "Page not found";
+        'services' => [
+            ServicesController::class,
+            'index'
+        ]
+    ];
+
+    if (!isset($routes[$page])) {
+        $page = 'main';
     }
-}
 
-include __DIR__ . '/../../views/partials/footer.php';
+    [$controllerClass, $action] = $routes[$page];
+
+    $controller = $container->get($controllerClass);
+
+    $controller->$action();
+};

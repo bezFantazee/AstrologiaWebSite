@@ -16,6 +16,10 @@ use App\Repositories\PurposeRepository;
 use App\Infrastructure\SwissEphemeris;
 use App\Services\AuthService;
 use App\Services\PurposeService;
+use App\Controllers\MainController;
+use App\Controllers\ProfileController;
+use App\Controllers\ServicesController;
+use App\Views\View;
 
 if (session_status()==PHP_SESSION_NONE) {
     session_start();
@@ -24,6 +28,43 @@ if (session_status()==PHP_SESSION_NONE) {
 require_once __DIR__ . '/database.php';
 
 $container = new Container();
+
+$container->set(
+    View::class,
+    function () {
+        return new View();
+    }
+);
+
+$container->set(
+    MainController::class,
+    function ($container) {
+        return new MainController(
+            $container->get(View::class)
+        );
+    }
+);
+
+$container->set(
+    ServicesController::class,
+    function($container) {
+        return new ServicesController(
+            $container->get(View::class)
+        );
+    }
+);
+
+$container->set(
+    ProfileController::class,
+    function ($container) use ($pdo) {
+        $userRepository = new UserRepository($pdo);
+
+        return new ProfileController(
+            $userRepository,
+            $container->get(View::class)
+            );
+    }
+);
 
 $container->set(
     PurposeController::class,
@@ -58,8 +99,8 @@ $container->set(
             $userRepository
         );
 
-        return new AuthController((
+        return new AuthController(
             $authService
-        ));
+        );
     }
 );

@@ -8,3 +8,10 @@
         </div>
     </div>
 </footer>
+
+<script type="module" src="http://localhost:5173/js/main.js"></script>
+<script type="module" src="http://localhost:5173/js/forms.js"></script>
+<script type="module" src="http://localhost:5173/js/auth.js"></script>
+
+</body>
+</html>

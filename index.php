@@ -1,12 +1,18 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
+declare(strict_types=1);
+
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-session_start();
+require __DIR__ . '/config/bootstrap.php';
+
+$pageRouter = require __DIR__ . '/app/Routing/PageRouter.php';
+
+$pageRouter($container);
 ?>
 
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -23,4 +29,4 @@ session_start();
     <script type="module" src="http://localhost:5173/js/forms.js"></script>
     <script type="module" src="http://localhost:5173/js/auth.js"></script>
 </body>
-</html>
+</html> -->
