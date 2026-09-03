@@ -1,24 +1,5 @@
 <?php
-$is_logged_in = isset($_SESSION['user_id']);
-
-$page = $_GET['page'] ?? 'main';
-
-$menus = [
-    'main' => [
-        ['#about', 'О предназначении'],
-        ['#calculator', 'Рассчитать'],
-        ['#contacts', 'Контакты'],
-    ],
-    'profile' => [
-        ['#profile-info', 'Профиль'],
-        ['#purpose', 'Ваше предназначение'],
-        ['#contacts', 'Контакты'],
-    ],
-    'services' => [
-        ['#services', 'Услуги'],
-        ['#contacts', 'Контакты'],
-    ]
-];
+declare(strict_types=1);
 ?>
 
 <header>
@@ -93,15 +74,13 @@ $menus = [
 
                         <nav>
                             <ul class="nav">
-                                <?php foreach ($menus[$page] ?? [] as $index => $item): ?>
-                                    <li>
-                                        <a
-                                            href="<?= $item[0] ?>"
-                                            class="nav-link slide-out-<?= $index + 1 ?>"
-                                        >
-                                            <?= $item[1] ?>
-                                        </a>
-                                    </li>
+                                <?php foreach ($site->menuItems as $index => $item): ?>
+                                    <a
+                                        href="<?= htmlspecialchars($item['url']) ?>"
+                                        class="nav-link slide-out-<?= $index + 1 ?>"
+                                    >
+                                        <?= htmlspecialchars($item['title']) ?>
+                                    </a>
                                 <?php endforeach; ?>
                             </ul>
                         </nav>
@@ -111,7 +90,7 @@ $menus = [
                         <path fill-rule="evenodd" clip-rule="evenodd" d="M330.284 70.8838C301.264 43.0385 255.447 43.0385 226.427 70.8838L72.2129 218.862C68.4346 222.486 65.8929 227.209 64.9483 232.359C46.4773 333.089 45.1139 436.209 60.9153 537.393L64.6659 561.409H163.881V354.366C163.881 340.556 175.074 329.366 188.881 329.366H367.83C381.637 329.366 392.83 340.556 392.83 354.366V561.409H492.044L495.794 537.393C511.597 436.209 510.234 333.089 491.76 232.359C490.817 227.209 488.277 222.486 484.497 218.862L330.284 70.8838ZM191.809 34.8065C240.174 -11.6022 316.537 -11.6022 364.9 34.8065L519.114 182.784C530.467 193.677 538.104 207.867 540.94 223.343C560.427 329.596 561.864 438.376 545.197 545.106L539.17 583.689C536.677 599.646 522.937 611.409 506.787 611.409H367.83C354.02 611.409 342.83 600.216 342.83 586.409V379.366H213.88V586.409C213.88 600.216 202.688 611.409 188.881 611.409H49.9236C33.7743 611.409 20.0313 599.646 17.5396 583.689L11.5143 545.106C-5.15407 438.376 -3.71607 329.596 15.7683 223.343C18.6063 207.867 26.2423 193.677 37.5946 182.784L191.809 34.8065Z" fill="#CF968E" />
                     </svg></a>
                     
-                    <?php if (!$is_logged_in): ?>
+                    <?php if (!$site->isLoggedIn): ?>
                         <svg id="profile-icon" class="hero-nav-profile-icon hero-nav-icon-no-login" width="800" height="800" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M401.5 767.5C607.606 767.5 774.688 602.965 774.688 400C774.688 197.035 607.606 32.5 401.5 32.5C195.394 32.5 28.3125 197.035 28.3125 400C28.3125 602.965 195.394 767.5 401.5 767.5Z" stroke="#CF968E" stroke-width="50" stroke-linecap="round" stroke-linejoin="round" />
                             <path d="M134.938 137.5L668.062 662.5" stroke="#CF968E" stroke-width="50" stroke-linecap="round" stroke-linejoin="round" />
@@ -134,7 +113,7 @@ $menus = [
                     <svg id = "profile-close-btn" class="auth-modal-close-button" width="14" height="14" viewBox="0 0 548 548" fill="#CE968E" xmlns="http://www.w3.org/2000/svg">
                         <path d="M523 25L25 523M25 25L185.071 185.071M274 274L523 523" stroke="#CE968E" stroke-width="50" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
-                    <?php if (!$is_logged_in): ?>
+                    <?php if (!$site->isLoggedIn): ?>
                         <?php include __DIR__ . '/auth-modal.php';?>
                     <?php endif; ?>
                 </div>

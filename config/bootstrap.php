@@ -21,6 +21,7 @@ use App\Controllers\ProfileController;
 use App\Controllers\ServicesController;
 use App\Views\View;
 use App\Controllers\AuthPageController;
+use App\Services\SiteLayoutService;
 
 if (session_status()==PHP_SESSION_NONE) {
     session_start();
@@ -49,8 +50,11 @@ $container->set(
 $container->set(
     MainController::class,
     function ($container) {
+        $siteLayoutService = new SiteLayoutService();
+
         return new MainController(
-            $container->get(View::class)
+            $container->get(View::class),
+            $siteLayoutService
         );
     }
 );
@@ -58,8 +62,11 @@ $container->set(
 $container->set(
     ServicesController::class,
     function($container) {
+        $siteLayoutService = new SiteLayoutService();
+
         return new ServicesController(
-            $container->get(View::class)
+            $container->get(View::class),
+            $siteLayoutService
         );
     }
 );
@@ -68,10 +75,12 @@ $container->set(
     ProfileController::class,
     function ($container) use ($pdo) {
         $userRepository = new UserRepository($pdo);
+        $siteLayoutService = new SiteLayoutService();
 
         return new ProfileController(
             $userRepository,
-            $container->get(View::class)
+            $container->get(View::class),
+            $siteLayoutService
             );
     }
 );

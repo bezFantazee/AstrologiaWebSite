@@ -4,11 +4,13 @@ namespace App\Controllers;
 
 use App\Repositories\UserRepository;
 use App\Views\View;
+use App\Services\SiteLayoutService;
 
 class ProfileController {
     public function __construct(
         private UserRepository $userRepository,
-        private View $view
+        private View $view,
+        private SiteLayoutService $siteLayoutService
     ){}
 
     public function index(): void {
@@ -26,8 +28,17 @@ class ProfileController {
             exit;
         }
 
-        $this->view->render('profile', [
-            'user' => $user
-        ]);
+        $layout = $this->siteLayoutService->build(
+            page: 'profile',
+            isLoggedIn: isset($_SESSION['user_id'])
+        );
+
+        $this->view->render(
+            'profile', 
+            [ 
+                'user' => $user,
+                'site' => $layout
+                ]
+            );
     }
 }
