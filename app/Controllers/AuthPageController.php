@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Views\View;
+use DateTime;
 
 class AuthPageController {
     public function __construct(
@@ -25,11 +26,22 @@ class AuthPageController {
         $email = $_GET['email'] ?? '';
         $birthDatetime = $_SESSION['birth_datetime'] ?? null;
 
+        $birthDate = '';
+        $birthTime = '';
+
+        if ($birthDatetime !== null) {
+            $date = new DateTime($birthDatetime);
+
+            $birthDate = $date->format('Y-m-d');
+            $birthTime = $date->format('H:i');
+        }
+
         $this->view->render(
             'register',
             [
                 'email' => $email,
-                'birthDatetime' => $birthDatetime
+                'birthDate' => $birthDate,
+                'birthTime' => $birthTime
             ],
             'auth'
         );

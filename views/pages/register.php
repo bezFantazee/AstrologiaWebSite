@@ -1,18 +1,6 @@
 <?php
 
 declare(strict_types=1);
-
-$birthDate = '';
-$birthTime = '';
-
-if ($birthDatetime !== null) {
-
-    $date = new DateTime($birthDatetime);
-
-    $birthDate = $date->format('Y-m-d');
-    $birthTime = $date->format('H:i');
-}
-
 ?>
     <div class="container">
         <div class="card auth-card">
