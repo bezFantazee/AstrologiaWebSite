@@ -7,22 +7,31 @@ namespace App\Controllers;
 use App\Views\View;
 use DateTime;
 
-class AuthPageController {
+class AuthPageController
+{
     public function __construct(
         private View $view
     ) {}
 
-    public function showLogin(): void {
+    public function showLogin(): void
+    {
         $email = $_GET['email'] ?? '';
 
         $this->view->render(
             'login',
-            ['email' => $email],
-            'auth' 
+            [
+                'email' => $email,
+                'assets' => [
+                    'css' => [],
+                    'js' => ['auth.js']
+                ]
+            ],
+            'auth'
         );
     }
 
-    public function showRegister(): void {
+    public function showRegister(): void
+    {
         $email = $_GET['email'] ?? '';
         $birthDatetime = $_SESSION['birth_datetime'] ?? null;
 
@@ -41,7 +50,15 @@ class AuthPageController {
             [
                 'email' => $email,
                 'birthDate' => $birthDate,
-                'birthTime' => $birthTime
+                'birthTime' => $birthTime,
+
+                'assets' => [
+                    'css' => [],
+                    'js' => [
+                        'register.js',
+                        'forms.js'
+                    ]
+                ]
             ],
             'auth'
         );

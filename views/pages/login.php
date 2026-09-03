@@ -33,5 +33,4 @@
         </form>
     </div>
 </div>
-<script type="module" src="http://localhost:5173/js/auth.js"></script>
 

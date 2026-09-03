@@ -7,7 +7,12 @@
 
     <link rel="stylesheet" href="http://localhost:5173/style/main.css">
 
-    <?=  $styles ?? '' ?>
+    <?php foreach ($assets['css'] as $css): ?>
+        <link 
+            rel="stylesheet"
+            href="http://localhost:5173/style<?= htmlspecialchars($css) ?>"
+        >
+    <?php endforeach; ?>
 
     <title><?= htmlspecialchars($title ?? 'Астрология') ?></title>
 </head>
@@ -16,7 +21,12 @@
 
 <?= $content ?>
 
-<?= $scripts ?? '' ?>
+<?php foreach ($assets['js'] as $js): ?>
+    <script
+        type="module"
+        src="http://localhost:5173/js/<?=  htmlspecialchars($js) ?>"
+    ></script>
+<?php endforeach; ?>
 
 </body>
 </html>

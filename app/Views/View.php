@@ -9,6 +9,11 @@ class View {
         array $data = [],
         string $layout = 'site'
         ): void {
+        $data['assets'] ??= [
+            'css' => [],
+            'js' => []
+        ];
+
         extract($data);
 
         ob_start();

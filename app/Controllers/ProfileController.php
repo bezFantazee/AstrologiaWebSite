@@ -37,7 +37,12 @@ class ProfileController {
             'profile', 
             [ 
                 'user' => $user,
-                'site' => $layout
+                'site' => $layout,
+
+                'assets' => [
+                    'css' => [],
+                    'js' => ['profile.js', 'main.js']
+                ]
                 ]
             );
     }

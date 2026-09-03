@@ -20,7 +20,17 @@ class MainController {
 
         $this->view->render(
             'main',
-            [ 'site' => $layout]
+            [ 
+                'site' => $layout,
+                'assets' => [
+                    'css' => [],
+                    'js' => [
+                        'main.js',
+                        'form.js',
+                        'auth.js'
+                    ]
+                ]
+            ],
             );
     }
 }

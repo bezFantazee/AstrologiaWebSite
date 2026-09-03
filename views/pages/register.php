@@ -87,6 +87,3 @@ declare(strict_types=1);
             </div>
         </div>
     </div>
-
-    <script type="module" src="http://localhost:5173/js/register.js"></script>
-    <script type="module" src="http://localhost:5173/js/forms.js"></script>

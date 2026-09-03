@@ -20,7 +20,13 @@ class ServicesController {
 
         $this->view->render(
             'services',
-            ['site' => $layout]
+            [
+                'site' => $layout,
+                'assets' => [
+                    'css' => [],
+                    'js' => ['main.js']
+                ]
+            ]
             );
     }
 }
