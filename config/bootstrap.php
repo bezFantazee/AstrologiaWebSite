@@ -20,6 +20,7 @@ use App\Controllers\MainController;
 use App\Controllers\ProfileController;
 use App\Controllers\ServicesController;
 use App\Views\View;
+use App\Controllers\AuthPageController;
 
 if (session_status()==PHP_SESSION_NONE) {
     session_start();
@@ -28,6 +29,15 @@ if (session_status()==PHP_SESSION_NONE) {
 require_once __DIR__ . '/database.php';
 
 $container = new Container();
+
+$container->set(
+    AuthPageController::class,
+    function ($container) {
+        return new AuthPageController(
+            $container->get(View::class)
+        );
+    }
+);
 
 $container->set(
     View::class,

@@ -4,13 +4,19 @@ declare(strict_types=1);
 namespace App\Views;
 
 class View {
-    public function render(string $view, array $data = []) {
+    public function render(
+        string $view, 
+        array $data = [],
+        string $layout = 'site'
+        ): void {
         extract($data);
 
-        require __DIR__ . '/../../views/partials/header.php';
+        ob_start();
 
         require __DIR__ . '/../../views/pages/' . $view . '.php';
 
-        require __DIR__ . '/../../views/partials/footer.php';
+        $content = ob_get_clean();
+
+        require __DIR__ . '/../../views/layouts/' . $layout . '.php';
     }
 }

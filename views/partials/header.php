@@ -21,19 +21,6 @@ $menus = [
 ];
 ?>
 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <link rel="stylesheet" href="http://localhost:5173/style/main.css">
-
-    <title>Расчет северного и южного узла</title>
-</head>
-
-<body>
-
 <header>
     <div class="container hero">
         <div class="hero-blocks">
@@ -149,8 +136,6 @@ $menus = [
                     </svg>
                     <?php if (!$is_logged_in): ?>
                         <?php include __DIR__ . '/auth-modal.php';?>
-                    <?php else: ?>
-                        <?php include __DIR__ . '/go-profile-modal.php';?>
                     <?php endif; ?>
                 </div>
 

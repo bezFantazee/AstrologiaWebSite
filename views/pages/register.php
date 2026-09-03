@@ -2,10 +2,6 @@
 
 declare(strict_types=1);
 
-$emailFromLogin = $_GET['email'] ?? '';
-
-$birthDatetime = $_SESSION['birth_datetime'] ?? null;
-
 $birthDate = '';
 $birthTime = '';
 
@@ -18,15 +14,6 @@ if ($birthDatetime !== null) {
 }
 
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Регистрация</title>
-</head>
-<body>
     <div class="container">
         <div class="card auth-card">
             <h2 class="base-title card-title">Регистрация</h2>
@@ -47,7 +34,7 @@ if ($birthDatetime !== null) {
                 type="email" 
                 id="email" 
                 name="email" 
-                value="<?=  htmlspecialchars($emailFromLogin) ?>"
+                value="<?=  htmlspecialchars($email ?? '') ?>"
                 placeholder="Введите адрес электронной почты..."
                 required>
                 <br>
@@ -67,7 +54,7 @@ if ($birthDatetime !== null) {
                 class="base-form input-form input-date-form auth-card-input" 
                 type="text"
                 name="birthdate"
-                value = "<?= htmlspecialchars($birthDate) ?>"
+                value = "<?= htmlspecialchars($birthDate ?? '') ?>"
                 autocomplete="off" 
                 placeholder="Введите дату рождения..."
                 required>
@@ -78,7 +65,7 @@ if ($birthDatetime !== null) {
                 class="base-form input-form input-time-form auth-card-input" 
                 type="text" 
                 name="birthtime" 
-                value="<?= htmlspecialchars($birthTime) ?>"
+                value="<?= htmlspecialchars($birthTime ?? '') ?>"
                 required 
                 placeholder="Введите время рождения...">
                 <br>
@@ -102,13 +89,16 @@ if ($birthDatetime !== null) {
                     id="register-error-message"
                 ></p>
 
+                <p class="base-text">
+                    Уже есть аккаунт?<br><br>
+                    <a class="button error-button" href="index.php?page=login">
+                        Войти
+                    </a>
+                </p>
+
             </div>
         </div>
     </div>
 
     <script type="module" src="http://localhost:5173/js/register.js"></script>
     <script type="module" src="http://localhost:5173/js/forms.js"></script>
-    <link rel="stylesheet" href="http://localhost:5173/style/main.css">
-    <link rel="stylesheet" href="http://localhost:5173/style/auth/base.css">
-</body>
-</html>
