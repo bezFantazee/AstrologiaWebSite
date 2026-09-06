@@ -76,7 +76,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 errorMessage.innerText = data.error;
 
                 // Формируем ссылку на регистрацию с email, чтобы пользователю не вводить его снова
-                errorLink.href = `register.php?email=${encodeURIComponent(emailInput.value)}`;
+                errorLink.href = 
+                    `/astrologiaWebSite/index.php?page=register&email=${encodeURIComponent(emailInput.value)}`;
 
                 // Показываем блок с ошибкой
                 errorContainer.style.display = 'block';

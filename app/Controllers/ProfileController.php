@@ -17,7 +17,7 @@ class ProfileController {
 
     public function index(): void {
         if (!isset($_SESSION[SessionKeys::USER_ID])) {
-            header('Location: index.php?page=');
+            header('Location: index.php?page=main');
             exit;
         }
 
