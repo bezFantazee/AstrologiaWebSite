@@ -21,6 +21,7 @@ use App\Controllers\ProfileController;
 use App\Controllers\ServicesController;
 use App\Views\View;
 use App\Controllers\AuthPageController;
+use App\Http\Session\SessionManager;
 use App\Services\SiteLayoutService;
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -36,7 +37,8 @@ $container->set(
     AuthPageController::class,
     function ($container) {
         return new AuthPageController(
-            $container->get(View::class)
+            $container->get(View::class),
+            $container->get(SessionManager::class)
         );
     }
 );
@@ -49,13 +51,21 @@ $container->set(
 );
 
 $container->set(
+    SessionManager::class,
+    function() {
+        return new SessionManager();
+    }
+);
+
+$container->set(
     MainController::class,
     function ($container) {
         $siteLayoutService = new SiteLayoutService();
 
         return new MainController(
             $container->get(View::class),
-            $siteLayoutService
+            $siteLayoutService,
+            $container->get(SessionManager::class)
         );
     }
 );
@@ -67,7 +77,8 @@ $container->set(
 
         return new ServicesController(
             $container->get(View::class),
-            $siteLayoutService
+            $siteLayoutService,
+            $container->get(SessionManager::class)
         );
     }
 );
@@ -81,7 +92,8 @@ $container->set(
         return new ProfileController(
             $userRepository,
             $container->get(View::class),
-            $siteLayoutService
+            $siteLayoutService,
+            $container->get(SessionManager::class)
             );
     }
 );
@@ -101,11 +113,13 @@ $container->set(
             $signRepository,
             $axisRepository,
             $purposeRepository,
-            $userRepository
+            $userRepository,
+            $container->get(SessionManager::class)
         );
 
         return new PurposeController(
-            $purposeService
+            $purposeService,
+            $container->get(SessionManager::class)
         );
     }
 );
@@ -116,11 +130,13 @@ $container->set(
         $userRepository = new UserRepository($pdo);
 
         $authService = new AuthService(
-            $userRepository
+            $userRepository,
+            $container->get(SessionManager::class)
         );
 
         return new AuthController(
-            $authService
+            $authService,
+            $container->get(SessionManager::class)
         );
     }
 );
