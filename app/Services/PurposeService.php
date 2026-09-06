@@ -13,6 +13,7 @@ use App\Constants\EphemerisKeys;
 use App\Constants\Database\AxisKeys;
 use App\Constants\Database\PurposeKeys;
 use App\Constants\Database\UserKeys;
+use App\Http\Session\SessionManager;
 use DateTime;
 use DateTimeZone;
 use Exception;
@@ -23,7 +24,8 @@ class PurposeService {
         private SignRepository $signRepository,
         private AxisRepository $axisRepository,
         private PurposeRepository $purposeRepository,
-        private UserRepository $userRepository
+        private UserRepository $userRepository,
+        private SessionManager $session
     ) {}
 
     public function calculate(
@@ -71,8 +73,8 @@ class PurposeService {
             throw new Exception("Ось не найдена");
         }
 
-        $_SESSION[SessionKeys::AXIS_ID] = $axisId;
-        $_SESSION[SessionKeys::BIRTH_DATETIME] = $birthDate . ' ' . $birthTime . ':00';
+        $this->session->set(SessionKeys::AXIS_ID, $axisId);
+        $this->session->set(SessionKeys::BIRTH_DATETIME, $birthDate . ' ' . $birthTime . ':00');
 
         $rows = $this->purposeRepository->findByAxisId($axisId);
 
