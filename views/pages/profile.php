@@ -13,7 +13,9 @@
             <h2 class="base-title profile-title hidden">Ваше предназначение</h2>
             <div id="purpose-text" class="profile-purpose-text">Загрузка предназначения...</div>
         </section>
-        <a class="button hidden" href="core/logout.php">Выйти</a>
+        <button type="button" class="button hidden" id="logoutButton">
+            Выйти
+        </button>
 
         <script type="module" src="http://localhost:5173/js/profile.js"></script>
         <link rel="stylesheet" href="http://localhost:5173/style/main.css">

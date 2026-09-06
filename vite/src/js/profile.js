@@ -28,4 +28,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("Ошибка загрузки профиля:", error);
         profilePurposeText.innerHTML = `<p class="base-text">Не удалось загрузить данные. Попробуйте позже.</p>`;
     }
+
+    //кнопка Выйти из профиля
+    const logoutButton = document.querySelector('#logoutButton');
+
+    logoutButton?.addEventListener('click', async () => {
+        try {
+            const response = await fetch('/astrologiaWebSite/api/logout', {
+                method: 'POST'
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                window.location.href =
+                    '/astrologiaWebSite/index.php?page=main';
+            }
+        } catch (error) {
+            console.error('Ошибка выхода:', error);
+        }
+    });
 });

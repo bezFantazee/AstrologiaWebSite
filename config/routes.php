@@ -20,7 +20,7 @@ return function (Router $router): void {
         [PurposeController::class, 'calculate']
     );
 
-    
+
     $router->post(
         '/api/purpose/save',
         [PurposeController::class, 'save']
@@ -34,5 +34,10 @@ return function (Router $router): void {
     $router->post(
         '/api/register',
         [AuthController::class, 'register']
+    );
+
+    $router->post(
+        '/api/logout',
+        [AuthController::class, 'logout']
     );
 };

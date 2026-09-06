@@ -141,4 +141,13 @@ class AuthController {
             ], 500);
         }
     }
+
+    public function logout(): void {
+        $_SESSION = [];
+        session_destroy();
+        
+        Response::json([
+            ResponseKeys::SUCCESS => true
+        ]);
+    }
 }
