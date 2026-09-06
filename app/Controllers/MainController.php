@@ -28,7 +28,7 @@ class MainController {
                     'css' => [],
                     'js' => [
                         'main.js',
-                        'form.js',
+                        'forms.js',
                         'auth.js'
                     ]
                 ]

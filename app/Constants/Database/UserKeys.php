@@ -5,7 +5,7 @@ namespace App\Constants\Database;
 
 final class UserKeys
 {
-    public const ID = 'user_id';
+    public const ID = 'id';
     public const USERNAME = 'username';
     public const EMAIL = 'email';
     public const PASSWORD = 'password';

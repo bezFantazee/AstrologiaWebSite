@@ -20,6 +20,7 @@ return function (Router $router): void {
         [PurposeController::class, 'calculate']
     );
 
+    
     $router->post(
         '/api/purpose/save',
         [PurposeController::class, 'save']
