@@ -2,11 +2,17 @@
 declare(strict_types=1);
 namespace App\Services;
 
+use App\Constants\ResponseKeys;
 use App\Repositories\SignRepository;
 use App\Repositories\AxisRepository;
 use App\Repositories\PurposeRepository;
 use App\Infrastructure\SwissEphemeris;
 use App\Repositories\UserRepository;
+use App\Constants\SessionKeys;
+use App\Constants\EphemerisKeys;
+use App\Constants\Database\AxisKeys;
+use App\Constants\Database\PurposeKeys;
+use App\Constants\Database\UserKeys;
 use DateTime;
 use DateTimeZone;
 use Exception;
@@ -49,8 +55,8 @@ class PurposeService {
             $offset
         );
 
-        $southSign = $apiResult["south_sign"];
-        $northSign = $apiResult["north_sign"];
+        $southSign = $apiResult[EphemerisKeys::SOUTH_SIGN];
+        $northSign = $apiResult[EphemerisKeys::NORTH_SIGN];
 
         $southSignId = $this->signRepository->findIdByName($southSign);
         $northSignId = $this->signRepository->findIdByName($northSign);
@@ -65,33 +71,33 @@ class PurposeService {
             throw new Exception("Ось не найдена");
         }
 
-        $_SESSION['axis_id'] = $axisId;
-        $_SESSION['birth_datetime'] = $birthDate . ' ' . $birthTime . ':00';
+        $_SESSION[SessionKeys::AXIS_ID] = $axisId;
+        $_SESSION[SessionKeys::BIRTH_DATETIME] = $birthDate . ' ' . $birthTime . ':00';
 
         $rows = $this->purposeRepository->findByAxisId($axisId);
 
         $purpose = $this->structurePurpose($rows);
 
         return [
-            'success' => true,
-            'southSign' => $southSign,
-            'northSign' => $northSign,
-            'data' => array_values($purpose)
+            ResponseKeys::SUCCESS => true,
+            ResponseKeys::SOUTHSIGN => $southSign,
+            ResponseKeys::NORTHSIGN => $northSign,
+            ResponseKeys::DATA => array_values($purpose)
         ];
     }
 
     public function getForUser(int $userId): array {
         $user = $this->userRepository->findById($userId);
 
-        if ($user && $user['axis_id']) {
-            $userAxisId = $user['axis_id'];
+        if ($user && $user[UserKeys::AXIS_ID]) {
+            $userAxisId = $user[UserKeys::AXIS_ID];
             $axisData = $this->axisRepository->findSignsById($userAxisId);
 
             if (! $axisData) {
                 throw new Exception("Ось пользователя не найдена");
             }
-            $southSignId = $axisData['south_sign_id'];
-            $northSignId = $axisData['north_sign_id'];
+            $southSignId = $axisData[AxisKeys::SOUTH_SIGN_ID];
+            $northSignId = $axisData[AxisKeys::NORTH_SIGN_ID];
 
             $southSignName = $this->signRepository->findNameById($southSignId);
             $northSignName = $this->signRepository->findNameById($northSignId);
@@ -105,15 +111,15 @@ class PurposeService {
             $purpose = $this->structurePurpose($rows);
 
             return [
-                'success' => true,
-                'southSign' => $southSignName,
-                'northSign' => $northSignName,
-                'data' => array_values($purpose)
+                ResponseKeys::SUCCESS => true,
+                ResponseKeys::SOUTHSIGN => $southSignName,
+                ResponseKeys::NORTHSIGN => $northSignName,
+                ResponseKeys::DATA => array_values($purpose)
             ];
         } else {
             return [
-                'success' => false,
-                'error' => "Предназначение еще не определено"
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => "Предназначение еще не определено"
             ];
         }
     }
@@ -127,25 +133,25 @@ class PurposeService {
         if(! $user) {
             return null;
         }
-        return $user['axis_id'];
+        return $user[UserKeys::AXIS_ID];
     }
 
     private function structurePurpose(array $rows): array {
         $structuredResult = [];
         foreach ($rows as $row) {
-            $nodeId = $row['node_id'];
+            $nodeId = $row[PurposeKeys::NODE_ID];
 
             if(!isset($structuredResult[$nodeId])) {
                 $structuredResult[$nodeId] = [
-                    'title' => $row['title'],
-                    'description' => $row['description'],
-                    'conclusion' => $row['conclusion'],
+                    'title' => $row[PurposeKeys::TITLE],
+                    'description' => $row[PurposeKeys::DESCRIPTION],
+                    'conclusion' => $row[PurposeKeys::CONCLUSION],
                     'traits' => []
                 ];
             }
 
-            if ($row['content']) {
-                $structuredResult[$nodeId]['traits'] [] = $row['content'];
+            if ($row[PurposeKeys::CONTENT]) {
+                $structuredResult[$nodeId]['traits'] [] = $row[PurposeKeys::CONTENT];
             }
         }
 

@@ -4,6 +4,9 @@ namespace App\Controllers;
 
 use App\Http\Response;
 use App\Services\AuthService;
+use App\Constants\SessionKeys;
+use App\Constants\RequestKeys;
+use App\Constants\ResponseKeys;
 use DateTimeZone;
 use DateTime;
 use RuntimeException;
@@ -15,13 +18,13 @@ class AuthController {
     ) {}
 
     public function login(): void {
-        $email = trim($_POST['email'] ?? '');
-        $password = $_POST['password'] ?? '';
+        $email = trim($_POST[RequestKeys::EMAIL] ?? '');
+        $password = $_POST[RequestKeys::PASSWORD] ?? '';
 
         if($email === '' || $password === '') {
             Response::json([
-                'success' => false,
-                'error' => 'Введите email и пароль'
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => 'Введите email и пароль'
             ], 400);
             return;
         }
@@ -33,19 +36,19 @@ class AuthController {
 
         if($user === null) {
             Response::json([
-                'success' => false,
-                'error' => 'Неверный email или пароль'
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => 'Неверный email или пароль'
             ], 401);
             return;
         }
 
         $savedAxisId = $user['axis_id'] ?? null;
 
-        $newAxisId = $_SESSION['axis_id'] ?? null;
+        $newAxisId = $_SESSION[SessionKeys::AXIS_ID] ?? null;
 
         $savedBirthDatetime = $user['birth_datetime'] ?? null;
 
-        $newBirthDatetime = $_SESSION['birth_datetime'] ?? null;
+        $newBirthDatetime = $_SESSION[SessionKeys::BIRTH_DATETIME] ?? null;
 
         $needConfirm =
             $savedAxisId !== null &&
@@ -53,32 +56,32 @@ class AuthController {
             (int) $savedAxisId !== (int) $newAxisId;
 
         if ($newAxisId === null && $savedAxisId !== null) {
-            $_SESSION['axis_id'] = (int) $savedAxisId;
+            $_SESSION[SessionKeys::AXIS_ID] = (int) $savedAxisId;
         }
 
         if (
             $newBirthDatetime === null &&
             $savedBirthDatetime !== null
         ) {
-            $_SESSION['birth_datetime'] =
+            $_SESSION[SessionKeys::BIRTH_DATETIME] =
                 $savedBirthDatetime;
         }
 
         Response::json([
-            'success' => true,
-            'axis_id' => $newAxisId,
-            'birth_datetime' => $newBirthDatetime,
-            'need_confirm' => $needConfirm
+            ResponseKeys::SUCCESS => true,
+            ResponseKeys::AXIS_ID => $newAxisId,
+            ResponseKeys::BIRTH_DATETIME => $newBirthDatetime,
+            ResponseKeys::NEED_CONFIRM => $needConfirm
         ]);
     }
 
     public function register(): void {
-        $username = trim($_POST['username'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-        $password = $_POST['password'] ?? '';
-        $birthdate = trim($_POST['birthdate'] ?? '');
-        $birthtime = trim($_POST['birthtime'] ?? '');
-        $timezone = trim($_POST['timezone'] ?? '');
+        $username = trim($_POST[RequestKeys::USERNAME] ?? '');
+        $email = trim($_POST[RequestKeys::EMAIL] ?? '');
+        $password = $_POST[RequestKeys::PASSWORD] ?? '';
+        $birthdate = trim($_POST[RequestKeys::BIRTH_DATE] ?? '');
+        $birthtime = trim($_POST[RequestKeys::BIRTH_TIME] ?? '');
+        $timezone = trim($_POST[RequestKeys::TIMEZONE] ?? '');
 
         if (
             $username === '' ||
@@ -89,8 +92,8 @@ class AuthController {
             $timezone === ''
         ) {
             Response::json([
-                'success' => false,
-                'error' => 'Заполните все поля'
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => 'Заполните все поля'
             ], 400);
         }
 
@@ -103,7 +106,7 @@ class AuthController {
             $offset = $tzObject->getOffset($datetimeObject) / 3600;
 
             //получаем предназначение
-            $axisId = $_SESSION['axis_id'] ?? null;
+            $axisId = $_SESSION[SessionKeys::AXIS_ID] ?? null;
 
             //вставка пользователя
             $userId = $this->authService->register(
@@ -116,25 +119,25 @@ class AuthController {
                 $axisId
             );
 
-            $_SESSION['user_id'] = $userId;
+            $_SESSION[SessionKeys::USER_ID] = $userId;
 
             error_log('REGISTER SESSION ID: ' . session_id());
-            error_log('REGISTER USER ID: ' . $_SESSION['user_id']);
+            error_log('REGISTER USER ID: ' . $_SESSION[SessionKeys::USER_ID]);
 
             Response::json([
-                'success' => true,
-                'user_id' => $userId
+                ResponseKeys::SUCCESS => true,
+                ResponseKeys::USER_ID => $userId
             ]);
         } catch (RuntimeException $e) {
             Response::json([
-                'success' => false,
-                'error' => $e->getMessage()
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => $e->getMessage()
             ], 400);
         } catch (Exception $e) {
 
             Response::json([
-                'success' => false,
-                'error' => 'Ошибка регистрации'
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => 'Ошибка регистрации'
             ], 500);
         }
     }

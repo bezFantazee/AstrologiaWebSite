@@ -4,7 +4,10 @@ namespace App\Controllers;
 
 use App\Services\PurposeService;
 use App\Http\Response;
-use Exception;
+use App\Constants\SessionKeys;
+use App\Constants\RequestKeys;
+use App\Constants\ResponseKeys;
+use ResourceBundle;
 use Throwable;
 
 class PurposeController {
@@ -15,34 +18,34 @@ class PurposeController {
     public function calculate(): void {
         if ($_SERVER["REQUEST_METHOD"] !== "POST") {
             echo json_encode([
-                "success" => false,
-                "error" => "Invalid method"
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR=> "Invalid method"
             ]);
             exit;
         }
     
-        $birthDate = $_POST['birthdate'] ?? '';
-        $birthTime = $_POST['birthtime'] ?? '';
-        $timezone = $_POST['timezone'] ?? '';
+        $birthDate = $_POST[RequestKeys::BIRTH_DATE] ?? '';
+        $birthTime = $_POST[RequestKeys::BIRTH_TIME] ?? '';
+        $timezone = $_POST[RequestKeys::TIMEZONE] ?? '';
 
         if ($birthDate === '') {
             Response::json([
-                'success' => false,
-                'error' => 'Введите дату'
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => 'Введите дату'
             ], 400);
         }
 
         if ($birthTime === '') {
             Response::json([
-                'success' => false,
-                'error' => 'Введите время'
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => 'Введите время'
             ], 400);
         }
 
         if ($timezone === '') {
             Response::json([
-                'success' => false,
-                'error' => 'Выберите часовой пояс'
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => 'Выберите часовой пояс'
             ], 400);
         }
 
@@ -54,26 +57,26 @@ class PurposeController {
             );
 
             Response::json([
-                'success' => true,
-                'data' => $result
+                ResponseKeys::SUCCESS => true,
+                ResponseKeys::DATA => $result
             ]);
         } catch (Throwable $e) {
             Response::json([
-                'success' => false,
-                'error' => $e->getMessage()
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => $e->getMessage()
             ], 400);
         }
     }
 
     public function getForUser(): void {
-        if (!isset($_SESSION['user_id'])) {
+        if (!isset($_SESSION[SessionKeys::USER_ID])) {
             Response::json([
-                'success' => false,
-                'error' => 'Вы не авторизованы'
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => 'Вы не авторизованы'
             ], 401);
         }
 
-        $userId = (int) $_SESSION['user_id'];
+        $userId = (int) $_SESSION[SessionKeys::USER_ID];
 
         try {
             $result = $this->purposeService->getForUser($userId);
@@ -81,17 +84,17 @@ class PurposeController {
             Response::json($result);
         } catch (Throwable $e) {
             Response::json([
-                'success' => false,
-                'error' => $e->getMessage()
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => $e->getMessage()
             ], 400);
         }
     }
 
     public function save(): void {
-        if (!isset($_SESSION['user_id'])) {
+        if (!isset($_SESSION[SessionKeys::USER_ID])) {
             Response::json([
-                'success' => false,
-                'error' => 'Вы не авторизованы'
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => 'Вы не авторизованы'
             ], 401);
         }
 
@@ -99,58 +102,58 @@ class PurposeController {
 
         if (
             !is_array($data) ||
-            !isset($data['axis_id'], $data['birth_datetime'])
+            !isset($data[RequestKeys::AXIS_ID], $data[RequestKeys::BIRTH_DATETIME])
         ) {
             Response::json([
-                'success' => false,
-                'error' => 'Некорректные данные'
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => 'Некорректные данные'
             ], 400);
         }
 
         try {
             $this->purposeService->saveToProfile(
-                (int) $data['axis_id'], 
-                (string) $data['birth_datetime'], 
-                (int) $_SESSION['user_id']
+                (int) $data[RequestKeys::AXIS_ID], 
+                (string) $data[RequestKeys::BIRTH_DATETIME], 
+                (int) $_SESSION[SessionKeys::USER_ID]
                 );
 
-            $_SESSION['axis_id'] = (int) $data['axis_id'];
-            $_SESSION['birth_datetime'] = (string) $data['birth_datetime'];
+            $_SESSION[SessionKeys::AXIS_ID] = (int) $data[RequestKeys::AXIS_ID];
+            $_SESSION[SessionKeys::BIRTH_DATETIME] = (string) $data[RequestKeys::BIRTH_DATETIME];
             
-            Response::json(['success' => true]);
+            Response::json([ResponseKeys::SUCCESS => true]);
         } catch (Throwable $e) {
             Response::json([
-                'success' => false,
-                'error' => $e->getMessage()
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::ERROR => $e->getMessage()
             ], 400);
         }
     }
 
     public function status(): void {
-        if (!isset($_SESSION['user_id'])) {
+        if (!isset($_SESSION[SessionKeys::USER_ID])) {
             Response::json([
-                'success' => false,
-                'auth_required' => true
+                ResponseKeys::SUCCESS => false,
+                ResponseKeys::AUTH_REQUIRED => true
             ], 401);
         }
 
-        $userId = (int) $_SESSION['user_id'];
+        $userId = (int) $_SESSION[SessionKeys::USER_ID];
 
         $userAxisId =
             $this->purposeService->getSaveStatus($userId);
 
         $newAxisId =
-            $_SESSION['axis_id'] ?? null;
+            $_SESSION[SessionKeys::AXIS_ID] ?? null;
 
         $newBirthDatetime =
-            $_SESSION['birth_datetime'] ?? null;
+            $_SESSION[SessionKeys::BIRTH_DATETIME] ?? null;
 
         Response::json([
-            'success' => true,
-            'is_logged_in' => true,
-            'axis_id' => $newAxisId,
-            'birth_datetime' => $newBirthDatetime,
-            'need_confirm' =>
+            ResponseKeys::SUCCESS => true,
+            ResponseKeys::IS_LOGGED_IN => true,
+            ResponseKeys::AXIS_ID => $newAxisId,
+            ResponseKeys::BIRTH_DATETIME => $newBirthDatetime,
+            ResponseKeys::NEED_CONFIRM =>
                 $userAxisId !== null &&
                 $userAxisId != $newAxisId
         ]);

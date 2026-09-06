@@ -5,6 +5,8 @@ namespace App\Controllers;
 use App\Repositories\UserRepository;
 use App\Views\View;
 use App\Services\SiteLayoutService;
+use App\Constants\SessionKeys;
+use App\Constants\Pages;
 
 class ProfileController {
     public function __construct(
@@ -14,13 +16,13 @@ class ProfileController {
     ){}
 
     public function index(): void {
-        if (!isset($_SESSION['user_id'])) {
-            header('Location: index.php?page=main');
+        if (!isset($_SESSION[SessionKeys::USER_ID])) {
+            header('Location: index.php?page=');
             exit;
         }
 
         $user = $this->userRepository->findById(
-            (int) $_SESSION['user_id']
+            (int) $_SESSION[SessionKeys::USER_ID]
         );
 
         if ($user === null) {
@@ -29,12 +31,12 @@ class ProfileController {
         }
 
         $layout = $this->siteLayoutService->build(
-            page: 'profile',
-            isLoggedIn: isset($_SESSION['user_id'])
+            page: Pages::PROFILE,
+            isLoggedIn: isset($_SESSION[SessionKeys::USER_ID])
         );
 
         $this->view->render(
-            'profile', 
+            Pages::PROFILE, 
             [ 
                 'user' => $user,
                 'site' => $layout,

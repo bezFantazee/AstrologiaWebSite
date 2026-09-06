@@ -7,39 +7,40 @@ use App\Controllers\MainController;
 use App\Controllers\ProfileController;
 use App\Controllers\ServicesController;
 use App\Controllers\AuthPageController;
+use App\Constants\Pages;
 
 return function (Container $container): void {
-    $page = $_GET['page'] ?? 'main';
+    $page = $_GET['page'] ?? Pages::MAIN;
 
     $routes = [
-        'main' => [
+        Pages::MAIN => [
             MainController::class,
             'index'
         ],
 
-        'profile' => [
+        Pages::PROFILE => [
             ProfileController::class,
             'index'
         ],
 
-        'services' => [
+        Pages::SERVICES => [
             ServicesController::class,
             'index'
         ],
 
-        'login' => [
+        Pages::LOGIN => [
             AuthPageController::class,
             'showLogin'
         ],
 
-        'register' => [
+        Pages::REGISTER => [
             AuthPageController::class,
             'showRegister'
         ]
     ];
 
     if (!isset($routes[$page])) {
-        $page = 'main';
+        $page = Pages::MAIN;
     }
 
     [$controllerClass, $action] = $routes[$page];

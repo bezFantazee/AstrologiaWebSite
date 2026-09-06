@@ -3,6 +3,8 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Repositories\UserRepository;
+use App\Constants\SessionKeys;
+use App\Constants\Database\UserKeys;
 use RuntimeException;
 
 class AuthService {
@@ -20,13 +22,13 @@ class AuthService {
             return null;
         }
 
-        if (!password_verify($password, $user['password'])) {
+        if (!password_verify($password, $user[UserKeys::PASSWORD])) {
             return null;
         }
 
         session_regenerate_id(true);
 
-        $_SESSION['user_id'] = (int) $user['id'];
+        $_SESSION[SessionKeys::USER_ID] = (int) $user[UserKeys::ID];
 
         return $user;
     }
@@ -61,8 +63,8 @@ class AuthService {
             $axisId
         );
 
-        $_SESSION['user_id'] = $userId;
-        $_SESSION['success_message'] =
+        $_SESSION[SessionKeys::USER_ID] = $userId;
+        $_SESSION[SessionKeys::SUCCES_MESSAGE] =
             'Регистрация прошла успешно!';
 
         return $userId;

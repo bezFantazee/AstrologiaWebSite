@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Views\View;
+use App\Constants\SessionKeys;
+use App\Constants\RequestKeys;
+use App\Constants\Pages;
 use DateTime;
 
 class AuthPageController
@@ -15,10 +18,10 @@ class AuthPageController
 
     public function showLogin(): void
     {
-        $email = $_GET['email'] ?? '';
+        $email = $_GET[RequestKeys::EMAIL] ?? '';
 
         $this->view->render(
-            'login',
+            Pages::LOGIN,
             [
                 'email' => $email,
                 'assets' => [
@@ -32,8 +35,8 @@ class AuthPageController
 
     public function showRegister(): void
     {
-        $email = $_GET['email'] ?? '';
-        $birthDatetime = $_SESSION['birth_datetime'] ?? null;
+        $email = $_GET[RequestKeys::EMAIL] ?? '';
+        $birthDatetime = $_SESSION[SessionKeys::BIRTH_DATETIME] ?? null;
 
         $birthDate = '';
         $birthTime = '';
@@ -46,7 +49,7 @@ class AuthPageController
         }
 
         $this->view->render(
-            'register',
+            Pages::REGISTER,
             [
                 'email' => $email,
                 'birthDate' => $birthDate,

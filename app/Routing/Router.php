@@ -4,6 +4,7 @@ namespace App\Routing;
 
 use App\Http\Response;
 use App\Container\Container;
+use App\Constants\ResponseKeys;
 
 class Router {
     public function __construct(
@@ -70,8 +71,8 @@ class Router {
         }
         
         Response::json([
-            'success' => false,
-            'error' => 'Маршрут не найден'
+            ResponseKeys::SUCCESS => false,
+            ResponseKeys::ERROR => 'Маршрут не найден'
         ], 404);
     }
 }

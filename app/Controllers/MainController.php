@@ -5,6 +5,8 @@ namespace App\Controllers;
 
 use App\Views\View;
 use App\Services\SiteLayoutService;
+use App\Constants\SessionKeys;
+use App\Constants\Pages;
 
 class MainController {
     public function __construct(
@@ -14,12 +16,12 @@ class MainController {
 
     public function index(): void {
         $layout = $this->siteLayoutService->build(
-            page: 'main',
-            isLoggedIn: isset($_SESSION['user_id'])
+            page: Pages::MAIN,
+            isLoggedIn: isset($_SESSION[SessionKeys::USER_ID])
         );
 
         $this->view->render(
-            'main',
+            Pages::MAIN,
             [ 
                 'site' => $layout,
                 'assets' => [
