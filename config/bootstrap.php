@@ -23,7 +23,8 @@ use App\Views\View;
 use App\Controllers\AuthPageController;
 use App\Services\SiteLayoutService;
 
-if (session_status()==PHP_SESSION_NONE) {
+if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');
     session_start();
 }
 
