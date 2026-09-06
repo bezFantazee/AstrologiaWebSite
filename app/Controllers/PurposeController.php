@@ -8,12 +8,14 @@ use App\Constants\SessionKeys;
 use App\Constants\RequestKeys;
 use App\Constants\ResponseKeys;
 use App\Http\Requests\CalculatePurposeRequest;
+use App\Http\Session\SessionManager;
 use ResourceBundle;
 use Throwable;
 
 class PurposeController {
     public function __construct(
-        private PurposeService $purposeService
+        private PurposeService $purposeService,
+        private SessionManager $session
     ) {}
 
     public function calculate(): void {
@@ -46,14 +48,14 @@ class PurposeController {
     }
 
     public function getForUser(): void {
-        if (!isset($_SESSION[SessionKeys::USER_ID])) {
+        if (!$this->session->has(SessionKeys::USER_ID)) {
             Response::json([
                 ResponseKeys::SUCCESS => false,
                 ResponseKeys::ERROR => 'Вы не авторизованы'
             ], 401);
         }
 
-        $userId = (int) $_SESSION[SessionKeys::USER_ID];
+        $userId = (int) $this->session->get(SessionKeys::USER_ID);
 
         try {
             $result = $this->purposeService->getForUser($userId);
@@ -68,7 +70,7 @@ class PurposeController {
     }
 
     public function save(): void {
-        if (!isset($_SESSION[SessionKeys::USER_ID])) {
+        if (!$this->session->has(SessionKeys::USER_ID)) {
             Response::json([
                 ResponseKeys::SUCCESS => false,
                 ResponseKeys::ERROR => 'Вы не авторизованы'
@@ -91,11 +93,11 @@ class PurposeController {
             $this->purposeService->saveToProfile(
                 (int) $data[RequestKeys::AXIS_ID], 
                 (string) $data[RequestKeys::BIRTH_DATETIME], 
-                (int) $_SESSION[SessionKeys::USER_ID]
+                (int) $this->session->get(SessionKeys::USER_ID)
                 );
 
-            $_SESSION[SessionKeys::AXIS_ID] = (int) $data[RequestKeys::AXIS_ID];
-            $_SESSION[SessionKeys::BIRTH_DATETIME] = (string) $data[RequestKeys::BIRTH_DATETIME];
+            $this->session->set(SessionKeys::AXIS_ID, (int) $data[RequestKeys::AXIS_ID]);
+            $this->session->set(SessionKeys::BIRTH_DATETIME, (string) $data[RequestKeys::BIRTH_DATETIME]);
             
             Response::json([ResponseKeys::SUCCESS => true]);
         } catch (Throwable $e) {
@@ -107,23 +109,23 @@ class PurposeController {
     }
 
     public function status(): void {
-        if (!isset($_SESSION[SessionKeys::USER_ID])) {
+        if (!$this->session->has(SessionKeys::USER_ID)) {
             Response::json([
                 ResponseKeys::SUCCESS => false,
                 ResponseKeys::AUTH_REQUIRED => true
             ], 401);
         }
 
-        $userId = (int) $_SESSION[SessionKeys::USER_ID];
+        $userId = (int) $this->session->get(SessionKeys::USER_ID);
 
         $userAxisId =
             $this->purposeService->getSaveStatus($userId);
 
         $newAxisId =
-            $_SESSION[SessionKeys::AXIS_ID] ?? null;
+            $this->session->get(SessionKeys::AXIS_ID) ?? null;
 
         $newBirthDatetime =
-            $_SESSION[SessionKeys::BIRTH_DATETIME] ?? null;
+            $this->session->get(SessionKeys::BIRTH_DATETIME) ?? null;
 
         Response::json([
             ResponseKeys::SUCCESS => true,
