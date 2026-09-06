@@ -5,13 +5,15 @@ namespace App\Services;
 use App\Repositories\UserRepository;
 use App\Constants\SessionKeys;
 use App\Constants\Database\UserKeys;
+use App\Http\Session\SessionManager;
 use DateTimeZone;
 use DateTime;
 use RuntimeException;
 
 class AuthService {
     public function __construct(
-        private UserRepository $userRepository
+        private UserRepository $userRepository,
+        private SessionManager $session
     ) {}
 
     public function login(
@@ -30,7 +32,7 @@ class AuthService {
 
         session_regenerate_id(true);
 
-        $_SESSION[SessionKeys::USER_ID] = (int) $user[UserKeys::ID];
+        $this->session->set(SessionKeys::USER_ID, (int) $user[UserKeys::ID]);
 
         return $user;
     }
@@ -39,8 +41,8 @@ class AuthService {
         $savedAxisId = $user[UserKeys::AXIS_ID] ?? null;
         $savedBirthDatetime = $user[UserKeys::BIRTH_DATETIME] ?? null;
 
-        $newAxisId = $_SESSION[SessionKeys::AXIS_ID] ?? null;
-        $newBirthDatetime = $_SESSION[SessionKeys::BIRTH_DATETIME] ?? null;
+        $newAxisId = $this->session->get(SessionKeys::AXIS_ID) ?? null;
+        $newBirthDatetime = $this->session->get(SessionKeys::BIRTH_DATETIME) ?? null;
 
         $needConfirm =
             $savedAxisId !== null &&
@@ -48,7 +50,7 @@ class AuthService {
             (int) $savedAxisId !== (int) $newAxisId;
 
         if ($newAxisId === null && $savedAxisId !== null) {
-            $_SESSION[SessionKeys::AXIS_ID] = (int) $savedAxisId;
+            $this->session->set(SessionKeys::AXIS_ID, (int) $savedAxisId);
             $newAxisId = (int) $savedAxisId;
         }
 
@@ -56,8 +58,7 @@ class AuthService {
             $newBirthDatetime === null &&
             $savedBirthDatetime !== null
         ) {
-            $_SESSION[SessionKeys::BIRTH_DATETIME] =
-                $savedBirthDatetime;
+            $this->session->set(SessionKeys::BIRTH_DATETIME, $savedBirthDatetime);
 
             $newBirthDatetime = $savedBirthDatetime;
         }
@@ -109,9 +110,8 @@ class AuthService {
             $axisId
         );
 
-        $_SESSION[SessionKeys::USER_ID] = $userId;
-        $_SESSION[SessionKeys::SUCCES_MESSAGE] =
-            'Регистрация прошла успешно!';
+        $this->session->set(SessionKeys::USER_ID, $userId);
+        $this->session->set(SessionKeys::SUCCES_MESSAGE, 'Регистрация прошла успешно!');
 
         return $userId;
     }
