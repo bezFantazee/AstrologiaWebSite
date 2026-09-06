@@ -42,36 +42,13 @@ class AuthController {
             return;
         }
 
-        $savedAxisId = $user['axis_id'] ?? null;
-
-        $newAxisId = $_SESSION[SessionKeys::AXIS_ID] ?? null;
-
-        $savedBirthDatetime = $user['birth_datetime'] ?? null;
-
-        $newBirthDatetime = $_SESSION[SessionKeys::BIRTH_DATETIME] ?? null;
-
-        $needConfirm =
-            $savedAxisId !== null &&
-            $newAxisId !== null &&
-            (int) $savedAxisId !== (int) $newAxisId;
-
-        if ($newAxisId === null && $savedAxisId !== null) {
-            $_SESSION[SessionKeys::AXIS_ID] = (int) $savedAxisId;
-        }
-
-        if (
-            $newBirthDatetime === null &&
-            $savedBirthDatetime !== null
-        ) {
-            $_SESSION[SessionKeys::BIRTH_DATETIME] =
-                $savedBirthDatetime;
-        }
+        $purposeData = $this->authService->resolveLoginPurpose($user);
 
         Response::json([
             ResponseKeys::SUCCESS => true,
-            ResponseKeys::AXIS_ID => $newAxisId,
-            ResponseKeys::BIRTH_DATETIME => $newBirthDatetime,
-            ResponseKeys::NEED_CONFIRM => $needConfirm
+            ResponseKeys::AXIS_ID => $purposeData['axis_id'],
+            ResponseKeys::BIRTH_DATETIME => $purposeData['birth_datetime'],
+            ResponseKeys::NEED_CONFIRM => $purposeData['need_confirm']
         ]);
     }
 
@@ -98,24 +75,15 @@ class AuthController {
         }
 
         try {
-            //форматируем дату и временную зону
-            $fullDatetime = trim($birthdate) . ' ' . trim($birthtime) . ':00';
-
-            $tzObject = new DateTimeZone($timezone);
-            $datetimeObject = new DateTime($fullDatetime, $tzObject);
-            $offset = $tzObject->getOffset($datetimeObject) / 3600;
-
-            //получаем предназначение
             $axisId = $_SESSION[SessionKeys::AXIS_ID] ?? null;
 
-            //вставка пользователя
             $userId = $this->authService->register(
                 $username,
                 $email,
                 $password,
-                $fullDatetime,
+                $birthdate,
+                $birthtime,
                 $timezone,
-                $offset,
                 $axisId
             );
 
@@ -159,7 +127,6 @@ class AuthController {
                 $params['httponly']
             );
         }
-        
         session_destroy();
         
         Response::json([

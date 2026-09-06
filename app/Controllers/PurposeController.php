@@ -16,14 +16,6 @@ class PurposeController {
     ) {}
 
     public function calculate(): void {
-        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-            echo json_encode([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR=> "Invalid method"
-            ]);
-            exit;
-        }
-    
         $birthDate = $_POST[RequestKeys::BIRTH_DATE] ?? '';
         $birthTime = $_POST[RequestKeys::BIRTH_TIME] ?? '';
         $timezone = $_POST[RequestKeys::TIMEZONE] ?? '';
