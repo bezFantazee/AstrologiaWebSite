@@ -8,12 +8,14 @@ use App\Views\View;
 use App\Constants\SessionKeys;
 use App\Constants\RequestKeys;
 use App\Constants\Pages;
+use App\Http\Session\SessionManager;
 use DateTime;
 
 class AuthPageController
 {
     public function __construct(
-        private View $view
+        private View $view,
+        private SessionManager $session
     ) {}
 
     public function showLogin(): void
@@ -36,7 +38,7 @@ class AuthPageController
     public function showRegister(): void
     {
         $email = $_GET[RequestKeys::EMAIL] ?? '';
-        $birthDatetime = $_SESSION[SessionKeys::BIRTH_DATETIME] ?? null;
+        $birthDatetime = $this->session->get(SessionKeys::BIRTH_DATETIME) ?? null;
 
         $birthDate = '';
         $birthTime = '';
