@@ -7,6 +7,7 @@ use App\Http\Response;
 use App\Constants\SessionKeys;
 use App\Constants\RequestKeys;
 use App\Constants\ResponseKeys;
+use App\Http\Requests\CalculatePurposeRequest;
 use ResourceBundle;
 use Throwable;
 
@@ -16,36 +17,20 @@ class PurposeController {
     ) {}
 
     public function calculate(): void {
-        $birthDate = $_POST[RequestKeys::BIRTH_DATE] ?? '';
-        $birthTime = $_POST[RequestKeys::BIRTH_TIME] ?? '';
-        $timezone = $_POST[RequestKeys::TIMEZONE] ?? '';
+        $request = CalculatePurposeRequest::fromGlobal();
 
-        if ($birthDate === '') {
+        if ($request->isValid()) {
             Response::json([
                 ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => 'Введите дату'
-            ], 400);
-        }
-
-        if ($birthTime === '') {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => 'Введите время'
-            ], 400);
-        }
-
-        if ($timezone === '') {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => 'Выберите часовой пояс'
+                ResponseKeys::ERROR => 'Заполните все поля'
             ], 400);
         }
 
         try {
             $result = $this->purposeService->calculate(
-                $birthDate,
-                $birthTime,
-                $timezone
+                $request->birthDate,
+                $request->birthTime,
+                $request->timezone
             );
 
             Response::json([
