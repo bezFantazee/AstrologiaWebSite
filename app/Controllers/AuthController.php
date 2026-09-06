@@ -5,22 +5,23 @@ namespace App\Controllers;
 use App\Http\Response;
 use App\Services\AuthService;
 use App\Constants\SessionKeys;
-use App\Constants\RequestKeys;
 use App\Constants\ResponseKeys;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Session\SessionManager;
 use RuntimeException;
 use Exception;
 
 class AuthController {
     public function __construct(
-        private AuthService $authService
+        private AuthService $authService,
+        private SessionManager $session
     ) {}
 
     public function login(): void {
         $request = LoginRequest::fromGlobals();
 
-        if(!$request->isValid()) {
+        if (!$request->isValid()) {
             Response::json([
                 ResponseKeys::SUCCESS => false,
                 ResponseKeys::ERROR => 'Введите email и пароль'
@@ -28,27 +29,36 @@ class AuthController {
             return;
         }
 
-        $user = $this->authService->login(
-            $request->email,
-            $request->password
-        );
+        try {
+            $user = $this->authService->login(
+                $request->email,
+                $request->password
+            );
 
-        if($user === null) {
+            if ($user === null) {
+                Response::json([
+                    ResponseKeys::SUCCESS => false,
+                    ResponseKeys::ERROR => 'Неверный email или пароль'
+                ], 401);
+                return;
+            }
+
+            $purposeData = $this->authService->resolveLoginPurpose($user);
+
+            Response::json([
+                ResponseKeys::SUCCESS => true,
+                ResponseKeys::AXIS_ID => $purposeData['axis_id'],
+                ResponseKeys::BIRTH_DATETIME => $purposeData['birth_datetime'],
+                ResponseKeys::NEED_CONFIRM => $purposeData['need_confirm']
+            ]);
+        } catch (Exception $e) {
+            error_log('LOGIN ERROR: ' . $e->getMessage());
+
             Response::json([
                 ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => 'Неверный email или пароль'
-            ], 401);
-            return;
+                ResponseKeys::ERROR => 'Ошибка входа'
+            ], 500);
         }
-
-        $purposeData = $this->authService->resolveLoginPurpose($user);
-
-        Response::json([
-            ResponseKeys::SUCCESS => true,
-            ResponseKeys::AXIS_ID => $purposeData['axis_id'],
-            ResponseKeys::BIRTH_DATETIME => $purposeData['birth_datetime'],
-            ResponseKeys::NEED_CONFIRM => $purposeData['need_confirm']
-        ]);
     }
 
     public function register(): void {
@@ -62,7 +72,7 @@ class AuthController {
         }
 
         try {
-            $axisId = $_SESSION[SessionKeys::AXIS_ID] ?? null;
+            $axisId = $this->session->get(SessionKeys::AXIS_ID) ?? null;
 
             $userId = $this->authService->register(
                 $request->username,
@@ -74,7 +84,7 @@ class AuthController {
                 $axisId
             );
 
-            $_SESSION[SessionKeys::USER_ID] = $userId;
+            $this->session->set(SessionKeys::USER_ID, $userId);
 
             error_log('REGISTER SESSION ID: ' . session_id());
             error_log('REGISTER USER ID: ' . $_SESSION[SessionKeys::USER_ID]);
@@ -98,26 +108,19 @@ class AuthController {
     }
 
     public function logout(): void {
-        $_SESSION = [];
+        try {
+                $this->session->destroy();
 
-        // удаление coockies
-        if (ini_get('session.use_cookies')) {
-            $params = session_get_cookie_params();
+                Response::json([
+                    ResponseKeys::SUCCESS => true
+                ]);
+            } catch (Exception $e) {
+                error_log('LOGOUT ERROR: ' . $e->getMessage());
 
-            setcookie(
-                session_name(),
-                '',
-                time() - 42000,
-                $params['path'],
-                $params['domain'],
-                $params['secure'],
-                $params['httponly']
-            );
-        }
-        session_destroy();
-        
-        Response::json([
-            ResponseKeys::SUCCESS => true
-        ]);
+                Response::json([
+                    ResponseKeys::SUCCESS => false,
+                    ResponseKeys::ERROR => 'Не удалось завершить сессию'
+                ], 500);
+            }
     }
 }
