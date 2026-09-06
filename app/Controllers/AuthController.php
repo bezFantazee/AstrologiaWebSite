@@ -7,8 +7,8 @@ use App\Services\AuthService;
 use App\Constants\SessionKeys;
 use App\Constants\RequestKeys;
 use App\Constants\ResponseKeys;
-use DateTimeZone;
-use DateTime;
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
 use RuntimeException;
 use Exception;
 
@@ -18,10 +18,9 @@ class AuthController {
     ) {}
 
     public function login(): void {
-        $email = trim($_POST[RequestKeys::EMAIL] ?? '');
-        $password = $_POST[RequestKeys::PASSWORD] ?? '';
+        $request = LoginRequest::fromGlobals();
 
-        if($email === '' || $password === '') {
+        if(!$request->isValid()) {
             Response::json([
                 ResponseKeys::SUCCESS => false,
                 ResponseKeys::ERROR => 'Введите email и пароль'
@@ -30,8 +29,8 @@ class AuthController {
         }
 
         $user = $this->authService->login(
-            $email,
-            $password
+            $request->email,
+            $request->password
         );
 
         if($user === null) {
@@ -53,21 +52,9 @@ class AuthController {
     }
 
     public function register(): void {
-        $username = trim($_POST[RequestKeys::USERNAME] ?? '');
-        $email = trim($_POST[RequestKeys::EMAIL] ?? '');
-        $password = $_POST[RequestKeys::PASSWORD] ?? '';
-        $birthdate = trim($_POST[RequestKeys::BIRTH_DATE] ?? '');
-        $birthtime = trim($_POST[RequestKeys::BIRTH_TIME] ?? '');
-        $timezone = trim($_POST[RequestKeys::TIMEZONE] ?? '');
+       $request = RegisterRequest::fromGlobals();
 
-        if (
-            $username === '' ||
-            $email === '' ||
-            $password === '' ||
-            $birthdate === '' ||
-            $birthtime === '' ||
-            $timezone === ''
-        ) {
+        if (!$request->isValid()) {
             Response::json([
                 ResponseKeys::SUCCESS => false,
                 ResponseKeys::ERROR => 'Заполните все поля'
@@ -78,12 +65,12 @@ class AuthController {
             $axisId = $_SESSION[SessionKeys::AXIS_ID] ?? null;
 
             $userId = $this->authService->register(
-                $username,
-                $email,
-                $password,
-                $birthdate,
-                $birthtime,
-                $timezone,
+                $request->username,
+                $request->email,
+                $request->password,
+                $request->birthDate,
+                $request->birthTime,
+                $request->timezone,
                 $axisId
             );
 
