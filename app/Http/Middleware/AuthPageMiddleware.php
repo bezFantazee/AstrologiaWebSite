@@ -5,7 +5,7 @@ namespace App\Http\Middleware;
 
 use App\Auth\AuthSession;
 
-final class AuthPageMiddleware {
+final class AuthPageMiddleware implements MiddlewareInterface {
     public function __construct(
         private AuthSession $authSession
     ){}

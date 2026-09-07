@@ -8,6 +8,7 @@ class Route {
         private string $path,
         private string $controller,
         private string $action,
+        private array $middleware = []
     ) {}
 
     public function matches(string $method, string $path): bool {
@@ -21,5 +22,9 @@ class Route {
 
     public function getAction(): string {
         return $this->action;
+    }
+
+    public function getMiddleware(): array {
+        return $this->middleware;
     }
 }

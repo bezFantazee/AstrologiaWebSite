@@ -13,24 +13,44 @@ class Router {
 
     private array $routes = [];
 
-    public function get(string $path, array $handler): void {
-        $this->addRoute('GET', $path, $handler);
+    public function get(
+        string $path, 
+        array $handler,
+        array $middleware = []
+        ): void {
+        $this->addRoute(
+            'GET', 
+            $path, 
+            $handler,
+            $middleware
+            );
     }
 
-    public function post(string $path, array $handler): void {
-        $this->addRoute('POST', $path, $handler);
+    public function post(
+        string $path, 
+        array $handler,
+        array $middleware = []
+        ): void {
+        $this->addRoute(
+            'POST', 
+            $path, 
+            $handler,
+            $middleware
+            );
     }
 
     private function addRoute(
         string $method,
         string $path,
-        array $handler
+        array $handler,
+        array $middleware = []
     ): void {
         $this->routes[] = new Route(
             $method,
             $path,
             $handler[0],
-            $handler[1]
+            $handler[1],
+            $middleware
         );
     }
 

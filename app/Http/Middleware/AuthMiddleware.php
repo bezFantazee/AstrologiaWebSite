@@ -7,7 +7,7 @@ use App\Auth\AuthSession;
 use App\Constants\ResponseKeys;
 use App\Http\Response;
 
-final class AuthMiddleware {
+final class AuthMiddleware implements MiddlewareInterface {
     public function __construct(
         private AuthSession $authSession
     ) {}
