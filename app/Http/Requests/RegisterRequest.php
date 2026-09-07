@@ -27,11 +27,11 @@ final readonly class RegisterRequest {
     }
 
     public function isValid(): bool {
-        return $this->username === '' ||
-            $this->email === '' ||
-            $this->password === '' ||
-            $this->birthDate === '' ||
-            $this->birthTime === '' ||
-            $this->timezone === '';
+        return $this->username !== '' ||
+            $this->email !== '' ||
+            $this->password !== '' ||
+            $this->birthDate !== '' ||
+            $this->birthTime !== '' ||
+            $this->timezone !== '';
     }
 }

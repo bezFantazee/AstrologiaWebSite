@@ -30,7 +30,7 @@ class AuthService {
             return null;
         }
 
-        session_regenerate_id(true);
+        $this->session->regenerate();
 
         $this->session->set(SessionKeys::USER_ID, (int) $user[UserKeys::ID]);
 

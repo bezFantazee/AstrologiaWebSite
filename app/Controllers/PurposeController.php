@@ -21,7 +21,7 @@ class PurposeController {
     ) {}
 
     public function calculate(): void {
-        $request = CalculatePurposeRequest::fromGlobal();
+        $request = CalculatePurposeRequest::fromGlobals();
 
         if ($request->isValid()) {
             Response::json([

@@ -2,7 +2,6 @@
 declare(strict_types=1);
 namespace App\Controllers;
 
-use App\Auth\AuthSession;
 use App\Http\Response;
 use App\Services\AuthService;
 use App\Constants\SessionKeys;
@@ -16,8 +15,7 @@ use Exception;
 class AuthController {
     public function __construct(
         private AuthService $authService,
-        private SessionManager $session,
-        private AuthSession $authSession
+        private SessionManager $session
     ) {}
 
     public function login(): void {
@@ -71,6 +69,7 @@ class AuthController {
                 ResponseKeys::SUCCESS => false,
                 ResponseKeys::ERROR => 'Заполните все поля'
             ], 400);
+            return;
         }
 
         try {
@@ -87,9 +86,6 @@ class AuthController {
             );
 
             $this->session->set(SessionKeys::USER_ID, $userId);
-
-            error_log('REGISTER SESSION ID: ' . session_id());
-            error_log('REGISTER USER ID: ' . $this->authSession->getUserId());
 
             Response::json([
                 ResponseKeys::SUCCESS => true,

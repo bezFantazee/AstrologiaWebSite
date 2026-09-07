@@ -12,7 +12,7 @@ final readonly class CalculatePurposeRequest {
         public string $timezone
     ) {}
 
-    public static function fromGlobal(): self {
+    public static function fromGlobals(): self {
         return new self(
             birthDate: $_POST[RequestKeys::BIRTH_DATE] ?? '',
             birthTime: $_POST[RequestKeys::BIRTH_TIME] ?? '',

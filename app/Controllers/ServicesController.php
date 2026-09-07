@@ -6,15 +6,12 @@ namespace App\Controllers;
 use App\Auth\AuthSession;
 use App\Views\View;
 use App\Services\SiteLayoutService;
-use App\Constants\SessionKeys;
 use App\Constants\Pages;
-use App\Http\Session\SessionManager;
 
 class ServicesController {
     public function __construct(
         private View $view,
         private SiteLayoutService $siteLayoutService,
-        private SessionManager $session,
         private AuthSession $authSession
     ) {}
 

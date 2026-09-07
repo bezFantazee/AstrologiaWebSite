@@ -74,7 +74,6 @@ $container->set(
         return new MainController(
             $container->get(View::class),
             $siteLayoutService,
-            $container->get(SessionManager::class),
             $container->get(AuthSession::class)
         );
     }
@@ -88,7 +87,6 @@ $container->set(
         return new ServicesController(
             $container->get(View::class),
             $siteLayoutService,
-            $container->get(SessionManager::class),
             $container->get(AuthSession::class)
         );
     }
@@ -104,7 +102,6 @@ $container->set(
             $userRepository,
             $container->get(View::class),
             $siteLayoutService,
-            $container->get(SessionManager::class),
             $container->get(AuthSession::class)
             );
     }
@@ -149,8 +146,7 @@ $container->set(
 
         return new AuthController(
             $authService,
-            $container->get(SessionManager::class),
-            $container->get(AuthSession::class)
+            $container->get(SessionManager::class)
         );
     }
 );
