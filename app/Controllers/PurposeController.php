@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Controllers;
 
+use App\Auth\AuthSession;
 use App\Services\PurposeService;
 use App\Http\Response;
 use App\Constants\SessionKeys;
@@ -15,7 +16,8 @@ use Throwable;
 class PurposeController {
     public function __construct(
         private PurposeService $purposeService,
-        private SessionManager $session
+        private SessionManager $session,
+        private AuthSession $authSession
     ) {}
 
     public function calculate(): void {
@@ -48,14 +50,14 @@ class PurposeController {
     }
 
     public function getForUser(): void {
-        if (!$this->session->has(SessionKeys::USER_ID)) {
+        if (!$this->authSession->isAuthenticated()) {
             Response::json([
                 ResponseKeys::SUCCESS => false,
                 ResponseKeys::ERROR => 'Вы не авторизованы'
             ], 401);
         }
 
-        $userId = (int) $this->session->get(SessionKeys::USER_ID);
+        $userId = $this->authSession->getUserId();
 
         try {
             $result = $this->purposeService->getForUser($userId);
@@ -70,7 +72,7 @@ class PurposeController {
     }
 
     public function save(): void {
-        if (!$this->session->has(SessionKeys::USER_ID)) {
+        if (!$this->authSession->isAuthenticated()) {
             Response::json([
                 ResponseKeys::SUCCESS => false,
                 ResponseKeys::ERROR => 'Вы не авторизованы'
@@ -93,7 +95,7 @@ class PurposeController {
             $this->purposeService->saveToProfile(
                 (int) $data[RequestKeys::AXIS_ID], 
                 (string) $data[RequestKeys::BIRTH_DATETIME], 
-                (int) $this->session->get(SessionKeys::USER_ID)
+                $this->authSession->getUserId()
                 );
 
             $this->session->set(SessionKeys::AXIS_ID, (int) $data[RequestKeys::AXIS_ID]);
@@ -109,14 +111,14 @@ class PurposeController {
     }
 
     public function status(): void {
-        if (!$this->session->has(SessionKeys::USER_ID)) {
+        if (!$this->authSession->isAuthenticated()) {
             Response::json([
                 ResponseKeys::SUCCESS => false,
                 ResponseKeys::AUTH_REQUIRED => true
             ], 401);
         }
 
-        $userId = (int) $this->session->get(SessionKeys::USER_ID);
+        $userId = $this->authSession->getUserId();
 
         $userAxisId =
             $this->purposeService->getSaveStatus($userId);

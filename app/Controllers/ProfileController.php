@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Controllers;
 
+use App\Auth\AuthSession;
 use App\Repositories\UserRepository;
 use App\Views\View;
 use App\Services\SiteLayoutService;
@@ -14,17 +15,18 @@ class ProfileController {
         private UserRepository $userRepository,
         private View $view,
         private SiteLayoutService $siteLayoutService,
-        private SessionManager $session
+        private SessionManager $session,
+        private AuthSession $authSession
     ){}
 
     public function index(): void {
-        if (!$this->session->has(SessionKeys::USER_ID)) {
+        if (!$this->authSession->isAuthenticated()) {
             header('Location: index.php?page=main');
             exit;
         }
 
         $user = $this->userRepository->findById(
-            (int) $this->session->get(SessionKeys::USER_ID)
+            $this->authSession->getUserId()
         );
 
         if ($user === null) {
@@ -34,7 +36,7 @@ class ProfileController {
 
         $layout = $this->siteLayoutService->build(
             page: Pages::PROFILE,
-            isLoggedIn: $this->session->has(SessionKeys::USER_ID)
+            isLoggedIn: $this->authSession->isAuthenticated()
         );
 
         $this->view->render(

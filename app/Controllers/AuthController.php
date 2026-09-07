@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Controllers;
 
+use App\Auth\AuthSession;
 use App\Http\Response;
 use App\Services\AuthService;
 use App\Constants\SessionKeys;
@@ -15,7 +16,8 @@ use Exception;
 class AuthController {
     public function __construct(
         private AuthService $authService,
-        private SessionManager $session
+        private SessionManager $session,
+        private AuthSession $authSession
     ) {}
 
     public function login(): void {
@@ -87,7 +89,7 @@ class AuthController {
             $this->session->set(SessionKeys::USER_ID, $userId);
 
             error_log('REGISTER SESSION ID: ' . session_id());
-            error_log('REGISTER USER ID: ' . $_SESSION[SessionKeys::USER_ID]);
+            error_log('REGISTER USER ID: ' . $this->authSession->getUserId());
 
             Response::json([
                 ResponseKeys::SUCCESS => true,

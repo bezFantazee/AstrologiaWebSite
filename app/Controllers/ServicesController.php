@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Auth\AuthSession;
 use App\Views\View;
 use App\Services\SiteLayoutService;
 use App\Constants\SessionKeys;
@@ -13,13 +14,14 @@ class ServicesController {
     public function __construct(
         private View $view,
         private SiteLayoutService $siteLayoutService,
-        private SessionManager $session
+        private SessionManager $session,
+        private AuthSession $authSession
     ) {}
 
     public function index(): void {
         $layout = $this->siteLayoutService->build(
             page: Pages::SERVICES,
-            isLoggedIn: $this->session->has(SessionKeys::USER_ID)
+            isLoggedIn: $this->authSession->isAuthenticated()
         );
 
         $this->view->render(
