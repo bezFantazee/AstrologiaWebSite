@@ -17,11 +17,6 @@ class ProfileController {
     ){}
 
     public function index(): void {
-        if (!$this->authSession->isAuthenticated()) {
-            header('Location: index.php?page=main');
-            exit;
-        }
-
         $user = $this->userRepository->findById(
             $this->authSession->getUserId()
         );

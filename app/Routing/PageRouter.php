@@ -8,6 +8,7 @@ use App\Controllers\ProfileController;
 use App\Controllers\ServicesController;
 use App\Controllers\AuthPageController;
 use App\Constants\Pages;
+use App\Http\Middleware\AuthMiddleware;
 
 return function (Container $container): void {
     $page = $_GET['page'] ?? Pages::MAIN;
@@ -15,27 +16,32 @@ return function (Container $container): void {
     $routes = [
         Pages::MAIN => [
             MainController::class,
-            'index'
+            'index',
+            []
         ],
 
         Pages::PROFILE => [
             ProfileController::class,
-            'index'
+            'index',
+            [AuthMiddleware::class]
         ],
 
         Pages::SERVICES => [
             ServicesController::class,
-            'index'
+            'index',
+            []
         ],
 
         Pages::LOGIN => [
             AuthPageController::class,
-            'showLogin'
+            'showLogin',
+            []
         ],
 
         Pages::REGISTER => [
             AuthPageController::class,
-            'showRegister'
+            'showRegister',
+            []
         ]
     ];
 
@@ -43,9 +49,31 @@ return function (Container $container): void {
         $page = Pages::MAIN;
     }
 
-    [$controllerClass, $action] = $routes[$page];
+    [$controllerClass, $action, $middleware] = $routes[$page];
 
     $controller = $container->get($controllerClass);
 
-    $controller->$action();
+    $controllerAction = function () use (
+        $controller,
+        $action
+    ): void {
+        $controller->$action();
+    };
+
+    $next = $controllerAction;
+
+    foreach (array_reverse($middleware) as $middlewareClass) {
+        $middlewareInstance = $container->get(
+            $middlewareClass
+        );
+
+        $next = function () use (
+            $middlewareInstance,
+            $next
+        ): void {
+            $middlewareInstance->handle($next);
+        };
+    }
+
+    $next();
 };
