@@ -7,7 +7,7 @@ class Route {
         private string $method,
         private string $path,
         private string $controller,
-        private string $action
+        private string $action,
     ) {}
 
     public function matches(string $method, string $path): bool {
