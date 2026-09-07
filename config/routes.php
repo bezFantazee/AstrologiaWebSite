@@ -3,16 +3,19 @@
 use App\Controllers\PurposeController;
 use App\Routing\Router;
 use App\Controllers\AuthController;
+use App\Http\Middleware\AuthMiddleware;
 
 return function (Router $router): void {
     $router->get(
         '/api/purpose/status',
-        [PurposeController::class, 'status']
+        [PurposeController::class, 'status'],
+        [AuthMiddleware::class]
     );
 
     $router->get(
         '/api/purpose/get',
-        [PurposeController::class, 'getForUser']
+        [PurposeController::class, 'getForUser'],
+        [AuthMiddleware::class]
     );
 
     $router->post(
@@ -23,7 +26,8 @@ return function (Router $router): void {
 
     $router->post(
         '/api/purpose/save',
-        [PurposeController::class, 'save']
+        [PurposeController::class, 'save'],
+        [AuthMiddleware::class]
     );
 
     $router->post(

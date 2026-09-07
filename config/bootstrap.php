@@ -22,6 +22,7 @@ use App\Controllers\ProfileController;
 use App\Controllers\ServicesController;
 use App\Views\View;
 use App\Controllers\AuthPageController;
+use App\Http\Middleware\AuthMiddleware;
 use App\Http\Session\SessionManager;
 use App\Services\SiteLayoutService;
 
@@ -33,6 +34,15 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/database.php';
 
 $container = new Container();
+
+$container->set(
+    AuthMiddleware::class,
+    function ($container) {
+        return new AuthMiddleware(
+            $container->get(SessionManager::class)
+        );
+    }
+);
 
 $container->set(
     AuthPageController::class,

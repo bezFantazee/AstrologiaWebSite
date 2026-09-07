@@ -85,14 +85,46 @@ class Router {
 
             $action = $route->getAction();
 
-            $controller->$action();
+            $controllerAction = function () use (
+                $controller,
+                $action
+            ): void {
+                $controller->$action();
+            };
+
+            $this->runMiddleware(
+                $route->getMiddleware(),
+                $controllerAction
+            );
 
             return;
         }
-        
+
         Response::json([
             ResponseKeys::SUCCESS => false,
             ResponseKeys::ERROR => 'Маршрут не найден'
         ], 404);
+    }
+
+    private function runMiddleware(
+        array $middleware,
+        callable $controllerAction
+    ): void {
+        $next = $controllerAction;
+
+        foreach (array_reverse($middleware) as $middlewareClass) {
+            $middlewareInstance = $this->container->get(
+                $middlewareClass
+            );
+
+            $next = function () use (
+                $middlewareInstance,
+                $next
+            ): void {
+                $middlewareInstance->handle($next);
+            };
+        }
+
+        $next();
     }
 }

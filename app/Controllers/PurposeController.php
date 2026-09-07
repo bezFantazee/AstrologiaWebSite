@@ -50,13 +50,6 @@ class PurposeController {
     }
 
     public function getForUser(): void {
-        if (!$this->authSession->isAuthenticated()) {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => 'Вы не авторизованы'
-            ], 401);
-        }
-
         $userId = $this->authSession->getUserId();
 
         try {
@@ -72,13 +65,6 @@ class PurposeController {
     }
 
     public function save(): void {
-        if (!$this->authSession->isAuthenticated()) {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => 'Вы не авторизованы'
-            ], 401);
-        }
-
         $data = json_decode(file_get_contents("php://input"), true);
 
         if (
@@ -111,13 +97,6 @@ class PurposeController {
     }
 
     public function status(): void {
-        if (!$this->authSession->isAuthenticated()) {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::AUTH_REQUIRED => true
-            ], 401);
-        }
-
         $userId = $this->authSession->getUserId();
 
         $userAxisId =
