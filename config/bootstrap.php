@@ -6,6 +6,7 @@ error_reporting(E_ALL);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use App\Auth\AuthSession;
 use App\Controllers\PurposeController;
 use App\Container\Container;
 use App\Controllers\AuthController;
@@ -58,6 +59,14 @@ $container->set(
 );
 
 $container->set(
+    AuthSession::class,
+    function() {
+        $session = new SessionManager();
+        return new AuthSession($session);
+    }
+);
+
+$container->set(
     MainController::class,
     function ($container) {
         $siteLayoutService = new SiteLayoutService();
@@ -65,7 +74,8 @@ $container->set(
         return new MainController(
             $container->get(View::class),
             $siteLayoutService,
-            $container->get(SessionManager::class)
+            $container->get(SessionManager::class),
+            $container->get(AuthSession::class)
         );
     }
 );
@@ -78,7 +88,8 @@ $container->set(
         return new ServicesController(
             $container->get(View::class),
             $siteLayoutService,
-            $container->get(SessionManager::class)
+            $container->get(SessionManager::class),
+            $container->get(AuthSession::class)
         );
     }
 );
@@ -93,7 +104,8 @@ $container->set(
             $userRepository,
             $container->get(View::class),
             $siteLayoutService,
-            $container->get(SessionManager::class)
+            $container->get(SessionManager::class),
+            $container->get(AuthSession::class)
             );
     }
 );
@@ -119,7 +131,8 @@ $container->set(
 
         return new PurposeController(
             $purposeService,
-            $container->get(SessionManager::class)
+            $container->get(SessionManager::class),
+            $container->get(AuthSession::class)
         );
     }
 );
@@ -136,7 +149,8 @@ $container->set(
 
         return new AuthController(
             $authService,
-            $container->get(SessionManager::class)
+            $container->get(SessionManager::class),
+            $container->get(AuthSession::class)
         );
     }
 );
