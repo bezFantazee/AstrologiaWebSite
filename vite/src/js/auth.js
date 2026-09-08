@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 if(data.success) {
-                    handleAxisLogic(data);
+                    handleAxisLogic(data.data);
                 }
             } catch (error) {
                 console.log("Ошибка:", error);
@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const data = await response.json();
 
             if (data.success) {
-                handleAxisLogic(data);
+                handleAxisLogic(data.data);
             } else {
                 // Находим элементы
                 const errorContainer = document.getElementById('error-container');

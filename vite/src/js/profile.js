@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const data = await response.json();
 
         if (data.success) {
-            const html = renderPurpose(data);
+            const html = renderPurpose(data.data);
 
             profilePurposeText.innerHTML = html;
         } else {

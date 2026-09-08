@@ -14,10 +14,13 @@ final class AuthMiddleware implements MiddlewareInterface {
 
     public function handle(callable $next): void {
         if (!$this->authSession->isAuthenticated()) {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::AUTH_REQUIRED => true
-            ], 401);
+            Response::error(
+                'Требуется авторизация',
+                401,
+                [
+                    ResponseKeys::AUTH_REQUIRED => true
+                    ]
+                );
 
             return;
         }

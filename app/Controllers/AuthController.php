@@ -22,10 +22,7 @@ class AuthController {
         $request = LoginRequest::fromGlobals();
 
         if (!$request->isValid()) {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => 'Введите email и пароль'
-            ], 400);
+            Response::error('Введите email и пароль', 400);
             return;
         }
 
@@ -36,28 +33,21 @@ class AuthController {
             );
 
             if ($user === null) {
-                Response::json([
-                    ResponseKeys::SUCCESS => false,
-                    ResponseKeys::ERROR => 'Неверный email или пароль'
-                ], 401);
+                Response::error('Неверный email или пароль', 401);
                 return;
             }
 
             $purposeData = $this->authService->resolveLoginPurpose($user);
 
-            Response::json([
-                ResponseKeys::SUCCESS => true,
-                ResponseKeys::AXIS_ID => $purposeData['axis_id'],
-                ResponseKeys::BIRTH_DATETIME => $purposeData['birth_datetime'],
-                ResponseKeys::NEED_CONFIRM => $purposeData['need_confirm']
+            Response::success([
+                'axis_id' => $purposeData['axis_id'],
+                'birth_datetime' => $purposeData['birth_datetime'],
+                'need_confirm' => $purposeData['need_confirm']
             ]);
         } catch (Exception $e) {
             error_log('LOGIN ERROR: ' . $e->getMessage());
 
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => 'Ошибка входа'
-            ], 500);
+            Response::error('Ошибка входа', 500);
         }
     }
 
@@ -65,10 +55,7 @@ class AuthController {
        $request = RegisterRequest::fromGlobals();
 
         if (!$request->isValid()) {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => 'Заполните все поля'
-            ], 400);
+            Response::error('Заполните все поля', 400);
             return;
         }
 
@@ -85,23 +72,11 @@ class AuthController {
                 $axisId
             );
 
-            $this->session->set(SessionKeys::USER_ID, $userId);
-
-            Response::json([
-                ResponseKeys::SUCCESS => true,
-                ResponseKeys::USER_ID => $userId
-            ]);
+            Response::success([ 'user_id' => $userId ]);
         } catch (RuntimeException $e) {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => $e->getMessage()
-            ], 400);
+            Response::error($e->getMessage(), 400);
         } catch (Exception $e) {
-
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => 'Ошибка регистрации'
-            ], 500);
+            Response::error('Ошибка регистрации', 500);
         }
     }
 
@@ -109,16 +84,11 @@ class AuthController {
         try {
                 $this->session->destroy();
 
-                Response::json([
-                    ResponseKeys::SUCCESS => true
-                ]);
+                Response::success();
             } catch (Exception $e) {
                 error_log('LOGOUT ERROR: ' . $e->getMessage());
 
-                Response::json([
-                    ResponseKeys::SUCCESS => false,
-                    ResponseKeys::ERROR => 'Не удалось завершить сессию'
-                ], 500);
+                Response::error('Не удалось завершить сессию', 500);
             }
     }
 }

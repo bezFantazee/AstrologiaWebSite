@@ -31,7 +31,7 @@ class SwissEphemeris{
         int $day,
         int $hour,
         int $minute,
-        int $timezoneOffset
+        float $timezoneOffset
     ): array {
         //Проверяем дату
          if (!checkdate($month, $day, $year)) {

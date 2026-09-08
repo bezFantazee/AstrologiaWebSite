@@ -81,10 +81,9 @@ class PurposeService {
         $purpose = $this->structurePurpose($rows);
 
         return [
-            ResponseKeys::SUCCESS => true,
-            ResponseKeys::SOUTHSIGN => $southSign,
-            ResponseKeys::NORTHSIGN => $northSign,
-            ResponseKeys::DATA => array_values($purpose)
+            'southSign' => $southSign,
+            'northSign' => $northSign,
+            'purpose' => array_values($purpose)
         ];
     }
 
@@ -113,16 +112,12 @@ class PurposeService {
             $purpose = $this->structurePurpose($rows);
 
             return [
-                ResponseKeys::SUCCESS => true,
-                ResponseKeys::SOUTHSIGN => $southSignName,
-                ResponseKeys::NORTHSIGN => $northSignName,
-                ResponseKeys::DATA => array_values($purpose)
+                'southSign' => $southSignName,
+                'northSign' => $northSignName,
+                'purpose' => array_values($purpose)
             ];
         } else {
-            return [
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => "Предназначение еще не определено"
-            ];
+            throw new Exception("Предназначение еще не определено");
         }
     }
 

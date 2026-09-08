@@ -21,8 +21,8 @@ final readonly class CalculatePurposeRequest {
     }
 
     public function isValid(): bool {
-        return $this->birthDate === '' 
-        || $this->birthTime === ''
-        || $this->timezone === '';
+        return $this->birthDate !== '' 
+        && $this->birthTime !== ''
+        && $this->timezone !== '';
     }
 }

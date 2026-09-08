@@ -22,11 +22,8 @@ class PurposeController {
     public function calculate(): void {
         $request = CalculatePurposeRequest::fromGlobals();
 
-        if ($request->isValid()) {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => 'Заполните все поля'
-            ], 400);
+        if (!$request->isValid()) {
+            Response::error('Заполните все поля', 400);
         }
 
         try {
@@ -36,15 +33,9 @@ class PurposeController {
                 $request->timezone
             );
 
-            Response::json([
-                ResponseKeys::SUCCESS => true,
-                ResponseKeys::DATA => $result
-            ]);
+            Response::success($result);
         } catch (Throwable $e) {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => $e->getMessage()
-            ], 400);
+            Response::error($e->getMessage(), 400);
         }
     }
 
@@ -54,12 +45,9 @@ class PurposeController {
         try {
             $result = $this->purposeService->getForUser($userId);
 
-            Response::json($result);
+            Response::success($result);
         } catch (Throwable $e) {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => $e->getMessage()
-            ], 400);
+            Response::error($e->getMessage(), 400);
         }
     }
 
@@ -70,10 +58,7 @@ class PurposeController {
             !is_array($data) ||
             !isset($data[RequestKeys::AXIS_ID], $data[RequestKeys::BIRTH_DATETIME])
         ) {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => 'Некорректные данные'
-            ], 400);
+            Response::error('Некорректные данные', 400);
         }
 
         try {
@@ -86,12 +71,9 @@ class PurposeController {
             $this->session->set(SessionKeys::AXIS_ID, (int) $data[RequestKeys::AXIS_ID]);
             $this->session->set(SessionKeys::BIRTH_DATETIME, (string) $data[RequestKeys::BIRTH_DATETIME]);
             
-            Response::json([ResponseKeys::SUCCESS => true]);
+            Response::success();
         } catch (Throwable $e) {
-            Response::json([
-                ResponseKeys::SUCCESS => false,
-                ResponseKeys::ERROR => $e->getMessage()
-            ], 400);
+            Response::error($e->getMessage(), 400);
         }
     }
 
@@ -107,12 +89,11 @@ class PurposeController {
         $newBirthDatetime =
             $this->session->get(SessionKeys::BIRTH_DATETIME) ?? null;
 
-        Response::json([
-            ResponseKeys::SUCCESS => true,
-            ResponseKeys::IS_LOGGED_IN => true,
-            ResponseKeys::AXIS_ID => $newAxisId,
-            ResponseKeys::BIRTH_DATETIME => $newBirthDatetime,
-            ResponseKeys::NEED_CONFIRM =>
+        Response::success([
+            'is_logged_in' => true,
+            'axis_id' => $newAxisId,
+            'birth_datetime' => $newBirthDatetime,
+            'need_confirm' =>
                 $userAxisId !== null &&
                 $userAxisId != $newAxisId
         ]);
