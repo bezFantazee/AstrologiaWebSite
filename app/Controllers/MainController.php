@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Auth\AuthSession;
+use App\Http\Session\AuthSession;
 use App\Views\View;
 use App\Services\SiteLayoutService;
 use App\Constants\Pages;

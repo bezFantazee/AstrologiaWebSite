@@ -6,7 +6,7 @@ error_reporting(E_ALL);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use App\Auth\AuthSession;
+use App\Http\Session\AuthSession;
 use App\Controllers\PurposeController;
 use App\Container\Container;
 use App\Controllers\AuthController;
@@ -23,6 +23,7 @@ use App\Controllers\ServicesController;
 use App\Views\View;
 use App\Controllers\AuthPageController;
 use App\Http\Middleware\AuthMiddleware;
+use App\Http\Middleware\AuthPageMiddleware;
 use App\Http\Session\SessionManager;
 use App\Services\SiteLayoutService;
 
@@ -39,7 +40,16 @@ $container->set(
     AuthMiddleware::class,
     function ($container) {
         return new AuthMiddleware(
-            $container->get(SessionManager::class)
+            $container->get(AuthSession::class)
+        );
+    }
+);
+
+$container->set(
+    AuthPageMiddleware::class,
+    function ($container) {
+        return new AuthPageMiddleware(
+            $container->get(AuthSession::class)
         );
     }
 );

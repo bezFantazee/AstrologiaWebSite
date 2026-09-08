@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Auth\AuthSession;
+use App\Http\Session\AuthSession;
 use App\Constants\ResponseKeys;
 use App\Http\Response;
 

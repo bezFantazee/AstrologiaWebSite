@@ -8,7 +8,7 @@ use App\Controllers\ProfileController;
 use App\Controllers\ServicesController;
 use App\Controllers\AuthPageController;
 use App\Constants\Pages;
-use App\Http\Middleware\AuthMiddleware;
+use App\Http\Middleware\AuthPageMiddleware;
 
 return function (Container $container): void {
     $page = $_GET['page'] ?? Pages::MAIN;
@@ -23,7 +23,7 @@ return function (Container $container): void {
         Pages::PROFILE => [
             ProfileController::class,
             'index',
-            [AuthMiddleware::class]
+            [AuthPageMiddleware::class]
         ],
 
         Pages::SERVICES => [

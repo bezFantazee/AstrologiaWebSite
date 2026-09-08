@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace App\Controllers;
 
-use App\Auth\AuthSession;
+use App\Http\Session\AuthSession;
 use App\Services\PurposeService;
 use App\Http\Response;
 use App\Constants\SessionKeys;
@@ -10,7 +10,6 @@ use App\Constants\RequestKeys;
 use App\Constants\ResponseKeys;
 use App\Http\Requests\CalculatePurposeRequest;
 use App\Http\Session\SessionManager;
-use ResourceBundle;
 use Throwable;
 
 class PurposeController {
