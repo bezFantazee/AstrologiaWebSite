@@ -13,6 +13,7 @@ use App\Constants\EphemerisKeys;
 use App\Constants\Database\AxisKeys;
 use App\Constants\Database\PurposeKeys;
 use App\Constants\Database\UserKeys;
+use App\DTO\PurposeResult;
 use App\Http\Session\SessionManager;
 use DateTime;
 use DateTimeZone;
@@ -32,7 +33,7 @@ class PurposeService {
         string $birthDate,
         string $birthTime,
         string $timezone
-    ): array {
+    ): PurposeResult {
         $date = new DateTime($birthDate);
         $time = DateTime::createFromFormat('H:i', $birthTime);
         if($time === false) {
@@ -80,14 +81,14 @@ class PurposeService {
 
         $purpose = $this->structurePurpose($rows);
 
-        return [
-            'southSign' => $southSign,
-            'northSign' => $northSign,
-            'purpose' => array_values($purpose)
-        ];
+        return new PurposeResult(
+            southSign: $southSign,
+            northSign: $northSign,
+            purpose: $purpose
+        );
     }
 
-    public function getForUser(int $userId): array {
+    public function getForUser(int $userId): PurposeResult {
         $user = $this->userRepository->findById($userId);
 
         if ($user && $user[UserKeys::AXIS_ID]) {
@@ -111,11 +112,10 @@ class PurposeService {
 
             $purpose = $this->structurePurpose($rows);
 
-            return [
-                'southSign' => $southSignName,
-                'northSign' => $northSignName,
-                'purpose' => array_values($purpose)
-            ];
+            return new PurposeResult(
+                southSign: $southSignName,
+                northSign: $northSignName,
+                purpose: $purpose);
         } else {
             throw new Exception("Предназначение еще не определено");
         }

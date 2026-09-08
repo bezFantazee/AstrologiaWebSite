@@ -27,22 +27,20 @@ class AuthController {
         }
 
         try {
-            $user = $this->authService->login(
+            $result = $this->authService->login(
                 $request->email,
                 $request->password
             );
 
-            if ($user === null) {
+            if ($result === null) {
                 Response::error('Неверный email или пароль', 401);
                 return;
             }
 
-            $purposeData = $this->authService->resolveLoginPurpose($user);
-
             Response::success([
-                'axis_id' => $purposeData['axis_id'],
-                'birth_datetime' => $purposeData['birth_datetime'],
-                'need_confirm' => $purposeData['need_confirm']
+                'axis_id' => $result->axisId,
+                'birth_datetime' => $result->birthDatetime,
+                'need_confirm' => $result->needConfirm,
             ]);
         } catch (Exception $e) {
             error_log('LOGIN ERROR: ' . $e->getMessage());
@@ -62,7 +60,7 @@ class AuthController {
         try {
             $axisId = $this->session->get(SessionKeys::AXIS_ID) ?? null;
 
-            $userId = $this->authService->register(
+            $result = $this->authService->register(
                 $request->username,
                 $request->email,
                 $request->password,
@@ -72,7 +70,7 @@ class AuthController {
                 $axisId
             );
 
-            Response::success([ 'user_id' => $userId ]);
+            Response::success([ 'user_id' => $result->userId ]);
         } catch (RuntimeException $e) {
             Response::error($e->getMessage(), 400);
         } catch (Exception $e) {

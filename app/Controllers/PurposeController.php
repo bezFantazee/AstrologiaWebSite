@@ -33,7 +33,11 @@ class PurposeController {
                 $request->timezone
             );
 
-            Response::success($result);
+            Response::success([
+                'southSign' => $result->southSign,
+                'northSign' => $result->northSign,
+                'purpose' => $result->purpose
+            ]);
         } catch (Throwable $e) {
             Response::error($e->getMessage(), 400);
         }
@@ -45,7 +49,11 @@ class PurposeController {
         try {
             $result = $this->purposeService->getForUser($userId);
 
-            Response::success($result);
+            Response::success([
+                'southSign' => $result->southSign,
+                'northSign' => $result->northSign,
+                'purpose' => $result->purpose
+            ]);
         } catch (Throwable $e) {
             Response::error($e->getMessage(), 400);
         }
