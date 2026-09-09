@@ -24,6 +24,7 @@ use App\Views\View;
 use App\Controllers\AuthPageController;
 use App\Http\Middleware\AuthMiddleware;
 use App\Http\Middleware\AuthPageMiddleware;
+use App\Http\Session\PurposeSession;
 use App\Http\Session\SessionManager;
 use App\Services\SiteLayoutService;
 
@@ -83,6 +84,14 @@ $container->set(
     function() {
         $session = new SessionManager();
         return new AuthSession($session);
+    }
+);
+
+$container->set(
+    PurposeSession::class,
+    function() {
+        $session = new SessionManager();
+        return new PurposeSession($session);
     }
 );
 
@@ -161,7 +170,8 @@ $container->set(
 
         $authService = new AuthService(
             $userRepository,
-            $container->get(SessionManager::class)
+            $container->get(AuthSession::class),
+            $container->get(PurposeSession::class)
         );
 
         return new AuthController(

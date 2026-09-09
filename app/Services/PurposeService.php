@@ -152,6 +152,6 @@ class PurposeService {
             }
         }
 
-        return $structuredResult;
+        return array_values($structuredResult);
     }
 }

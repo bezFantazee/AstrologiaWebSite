@@ -11,6 +11,15 @@ final class AuthSession {
         private SessionManager $session
     ) { }
 
+    public function start(int $userId): void {
+        $this->session->regenerate();
+
+        $this->session->set(
+            SessionKeys::USER_ID,
+            $userId
+        );
+    }
+
     public function isAuthenticated(): bool {
         return $this->session->has(SessionKeys::USER_ID);
     }
@@ -19,5 +28,11 @@ final class AuthSession {
         $userId = $this->session->get(SessionKeys::USER_ID);
 
         return $userId !== null ? (int) $userId : null;
+    }
+
+    public function logout(): void {
+        $this->session->remove(
+            SessionKeys::USER_ID
+        );
     }
 }

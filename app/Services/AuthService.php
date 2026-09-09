@@ -3,11 +3,13 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Repositories\UserRepository;
-use App\Constants\SessionKeys;
 use App\Constants\Database\UserKeys;
+use App\DTO\LoginPurposeData;
 use App\DTO\LoginResult;
 use App\DTO\RegisterResult;
-use App\Http\Session\SessionManager;
+use App\DTO\ResgistrationData;
+use App\Http\Session\AuthSession;
+use App\Http\Session\PurposeSession;
 use DateTimeZone;
 use DateTime;
 use RuntimeException;
@@ -15,7 +17,8 @@ use RuntimeException;
 class AuthService {
     public function __construct(
         private UserRepository $userRepository,
-        private SessionManager $session
+        private AuthSession $authSession,
+        private PurposeSession $purposeSession
     ) {}
 
     public function login(
@@ -28,7 +31,7 @@ class AuthService {
             return null;
         }
 
-        $this->startSession($user);
+        $this->authSession->start((int) $user[UserKeys::ID]);
 
         return $this->buildLoginResult($user);
     }
@@ -53,28 +56,23 @@ class AuthService {
             PASSWORD_DEFAULT
         );
 
-        $fullDatetime = $birthDate . ' ' . $birthTime . ':00';
-
-        $tzObject = new DateTimeZone($timezone);
-        $datetimeObject = new DateTime(
-            $fullDatetime,
-            $tzObject
+        $registrationData = $this->buildRegistrationData(
+            $birthDate,
+            $birthTime,
+            $timezone
         );
-
-        $timezoneOffset = $tzObject->getOffset($datetimeObject) / 3600;
 
         $userId = $this->userRepository->create(
             $username,
             $email,
             $passwordHash,
-            $fullDatetime,
-            $timezone,
-            $timezoneOffset,
+            $registrationData->fullDatetime,
+            $registrationData->timezone,
+            $registrationData->timezoneOffset,
             $axisId
         );
 
-        $this->session->set(SessionKeys::USER_ID, $userId);
-        $this->session->set(SessionKeys::SUCCES_MESSAGE, 'Регистрация прошла успешно!');
+        $this->authSession->start($userId);
 
         return new RegisterResult($userId);
     }
@@ -96,20 +94,11 @@ class AuthService {
         return $user;
     }
 
-    private function startSession(array $user): void
-    {
-        $this->session->regenerate();
 
-        $this->session->set(
-            SessionKeys::USER_ID,
-            (int) $user[UserKeys::ID]
-        );
-    }
-
-    private function restorePurposeToSession(array $user): array
+    private function restorePurposeToSession(array $user): LoginPurposeData
     {
-        $axisId = $this->session->get(SessionKeys::AXIS_ID);
-        $birthDatetime = $this->session->get(SessionKeys::BIRTH_DATETIME);
+        $axisId = $this->purposeSession->getAxisId();
+        $birthDatetime = $this->purposeSession->getBirthDatetime();
 
         $savedAxisId = $user[UserKeys::AXIS_ID] ?? null;
         $savedBirthDatetime = $user[UserKeys::BIRTH_DATETIME] ?? null;
@@ -117,8 +106,7 @@ class AuthService {
         if ($axisId === null && $savedAxisId !== null) {
             $axisId = (int) $savedAxisId;
 
-            $this->session->set(
-                SessionKeys::AXIS_ID,
+            $this->purposeSession->setAxisId(
                 $axisId
             );
         }
@@ -126,16 +114,15 @@ class AuthService {
         if ($birthDatetime === null && $savedBirthDatetime !== null) {
             $birthDatetime = $savedBirthDatetime;
 
-            $this->session->set(
-                SessionKeys::BIRTH_DATETIME,
+            $this->purposeSession->setBirthDatetime(
                 $birthDatetime
             );
         }
 
-        return [
-            'axis_id' => $axisId,
-            'birth_datetime' => $birthDatetime,
-        ];
+        return new LoginPurposeData(
+            axisId: $axisId !== null ? (int) $axisId : null,
+            birthDatetime: $birthDatetime
+        );
     }
 
     private function buildLoginResult(array $user): LoginResult
@@ -144,8 +131,8 @@ class AuthService {
 
         $purposeData = $this->restorePurposeToSession($user);
 
-        $axisId = $purposeData['axis_id'];
-        $birthDatetime = $purposeData['birth_datetime'];
+        $axisId = $purposeData->axisId;
+        $birthDatetime = $purposeData->birthDatetime;
 
         $needConfirm =
             $savedAxisId !== null &&
@@ -157,6 +144,29 @@ class AuthService {
             axisId: $axisId !== null ? (int) $axisId : null,
             birthDatetime: $birthDatetime,
             needConfirm: $needConfirm
+        );
+    }
+
+    private function buildRegistrationData(
+        string $birthDate,
+        string $birthTime,
+        string $timezone
+    ): ResgistrationData {
+        $fullDatetime = $birthDate . ' ' . $birthTime . ':00';
+
+        $tzObject = new DateTimeZone($timezone);
+
+        $datetimeObject = new DateTime(
+            $fullDatetime,
+            $tzObject
+        );
+
+        $timezoneOffset = $tzObject->getOffset($datetimeObject) / 3600;
+
+        return new ResgistrationData(
+            fullDatetime: $fullDatetime,
+            timezone: $timezone,
+            timezoneOffset: $timezoneOffset
         );
     }
 }
