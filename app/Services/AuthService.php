@@ -7,7 +7,7 @@ use App\Constants\Database\UserKeys;
 use App\DTO\LoginPurposeData;
 use App\DTO\LoginResult;
 use App\DTO\RegisterResult;
-use App\DTO\ResgistrationData;
+use App\DTO\RegistrationData;
 use App\Http\Session\AuthSession;
 use App\Http\Session\PurposeSession;
 use DateTimeZone;
@@ -151,7 +151,7 @@ class AuthService {
         string $birthDate,
         string $birthTime,
         string $timezone
-    ): ResgistrationData {
+    ): RegistrationData {
         $fullDatetime = $birthDate . ' ' . $birthTime . ':00';
 
         $tzObject = new DateTimeZone($timezone);
@@ -163,7 +163,7 @@ class AuthService {
 
         $timezoneOffset = $tzObject->getOffset($datetimeObject) / 3600;
 
-        return new ResgistrationData(
+        return new RegistrationData(
             fullDatetime: $fullDatetime,
             timezone: $timezone,
             timezoneOffset: $timezoneOffset
