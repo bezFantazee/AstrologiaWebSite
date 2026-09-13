@@ -9,6 +9,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use App\Http\Session\AuthSession;
 use App\Controllers\PurposeController;
 use App\Container\Container;
+use App\Contracts\EphemerisInterface;
 use App\Controllers\AuthController;
 use App\Repositories\UserRepository;
 use App\Repositories\PurposeRepository;
@@ -37,6 +38,13 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/database.php';
 
 $container = new Container();
+
+$container->set(
+    EphemerisInterface::class,
+    function () {
+        return new SwissEphemeris();
+    }
+);
 
 $container->set(
     AuthMiddleware::class,
@@ -146,11 +154,10 @@ $container->set(
         $axisRepository = new AxisRepository($pdo);
         $signRepository = new SignRepository($pdo);
 
-        $ephemeris = new SwissEphemeris();
         $axisService = new AxisService($axisRepository, $signRepository);
 
         $purposeService = new PurposeService(
-            $ephemeris,
+            $container->get(EphemerisInterface::class),
             $purposeRepository,
             $userRepository,
             $container->get(PurposeSession::class),

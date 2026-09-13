@@ -2,10 +2,11 @@
 declare(strict_types=1);
 namespace App\Infrastructure;
 
+use App\Contracts\EphemerisInterface;
 use Exception;
 use DateTime;
 
-class SwissEphemeris{
+final class SwissEphemeris implements EphemerisInterface{
     private string $swetestPath;
     private string $ephePath;
 

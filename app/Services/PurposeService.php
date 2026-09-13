@@ -3,10 +3,10 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Repositories\PurposeRepository;
-use App\Infrastructure\SwissEphemeris;
 use App\Repositories\UserRepository;
 use App\Constants\EphemerisKeys;
 use App\Constants\Database\UserKeys;
+use App\Contracts\EphemerisInterface;
 use App\DTO\PurposeResult;
 use App\Http\Session\PurposeSession;
 use DateTime;
@@ -15,7 +15,7 @@ use Exception;
 
 class PurposeService {
     public function __construct(
-        private SwissEphemeris $ephemeris,
+        private EphemerisInterface $ephemeris,
         private PurposeRepository $purposeRepository,
         private UserRepository $userRepository,
         private PurposeSession $purposeSession,
