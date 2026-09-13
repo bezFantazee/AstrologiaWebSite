@@ -4,7 +4,7 @@ namespace App\Repositories;
 
 use PDO;
 
-class AxisRepository {
+final class AxisRepository {
     public function __construct(
         private PDO $pdo
     ) {}

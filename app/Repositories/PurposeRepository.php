@@ -4,7 +4,7 @@ namespace App\Repositories;
 
 use PDO;
 
-class PurposeRepository {
+final class PurposeRepository {
     public function __construct(
         private PDO $pdo
     ) {}

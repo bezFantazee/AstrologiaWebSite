@@ -4,7 +4,7 @@ namespace App\Repositories;
 
 use PDO;
 
-class SignRepository {
+final class SignRepository {
     public function __construct(
         private PDO $pdo
     ){}
