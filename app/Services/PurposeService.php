@@ -59,13 +59,11 @@ class PurposeService {
     }
 
     public function getForUser(int $userId): PurposeResult {
-        $user = $this->userRepository->findById($userId);
+        $axisId = $this->userRepository->findAxisIdById($userId);
 
-        if (!$user || !$user->axisId) {
+        if ($axisId === null) {
             throw new Exception('Предназначение еще не определено');
         }
-
-        $axisId = (int) $user->axisId;
         
         $signs = $this->axisService->getSigns($axisId);
 
@@ -82,11 +80,7 @@ class PurposeService {
     }
 
     public function getSaveStatus(int $userId): ?int {
-        $user = $this->userRepository->findById($userId);
-        if(! $user) {
-            return null;
-        }
-        return $user->axisId;
+        return $this->userRepository->findAxisIdById($userId);
     }
 
     private function getPurpose(int $axisId): array {

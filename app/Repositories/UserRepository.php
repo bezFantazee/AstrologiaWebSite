@@ -108,4 +108,16 @@ final class UserRepository {
         $stmt = $this->pdo->prepare("UPDATE users SET axis_id = ?, birth_datetime = ? WHERE id = ?");
         $stmt->execute([$axisId, $birthDatetime, $userId]);
     }
+
+    public function findAxisIdById(int $userId): ?int {
+        $stmt = $this->pdo->prepare("
+            SELECT
+                axis_id
+            FROM users
+            WHERE id = ?
+        ");
+        $stmt->execute([$userId]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
 }
