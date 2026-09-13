@@ -2,19 +2,13 @@
 declare(strict_types=1);
 namespace App\Services;
 
-use App\Constants\ResponseKeys;
-use App\Repositories\SignRepository;
-use App\Repositories\AxisRepository;
 use App\Repositories\PurposeRepository;
 use App\Infrastructure\SwissEphemeris;
 use App\Repositories\UserRepository;
-use App\Constants\SessionKeys;
 use App\Constants\EphemerisKeys;
-use App\Constants\Database\AxisKeys;
-use App\Constants\Database\PurposeKeys;
 use App\Constants\Database\UserKeys;
 use App\DTO\PurposeResult;
-use App\Http\Session\SessionManager;
+use App\Http\Session\PurposeSession;
 use DateTime;
 use DateTimeZone;
 use Exception;
@@ -22,11 +16,12 @@ use Exception;
 class PurposeService {
     public function __construct(
         private SwissEphemeris $ephemeris,
-        private SignRepository $signRepository,
-        private AxisRepository $axisRepository,
         private PurposeRepository $purposeRepository,
         private UserRepository $userRepository,
-        private SessionManager $session
+        private PurposeSession $purposeSession,
+
+        private PurposeBuilder $purposeBuilder,
+        private AxisService $axisService
     ) {}
 
     public function calculate(
@@ -34,52 +29,28 @@ class PurposeService {
         string $birthTime,
         string $timezone
     ): PurposeResult {
-        $date = new DateTime($birthDate);
-        $time = DateTime::createFromFormat('H:i', $birthTime);
-        if($time === false) {
-            throw new Exception('Некорректное время');
-        }
-
-        $timezone = new DateTimeZone($timezone);
-
-        $datetime = new DateTime($birthDate . ' ' . $birthTime, $timezone);
-        if($datetime === false) {
-            throw new Exception('Некорректные данные о рождении');
-        }
-
-        $offset = $timezone->getOffset($datetime) / 3600;
-
-        $apiResult = $this->ephemeris->getTrueNode(
-            (int)$date->format('Y'),
-            (int)$date->format('m'),
-            (int)$date->format('d'),
-            (int)$time->format('H'),
-            (int)$time->format('i'),
-            $offset
+        $apiResult = $this->calculateEphemeris(
+            $birthDate,
+            $birthTime,
+            $timezone
         );
 
         $southSign = $apiResult[EphemerisKeys::SOUTH_SIGN];
         $northSign = $apiResult[EphemerisKeys::NORTH_SIGN];
 
-        $southSignId = $this->signRepository->findIdByName($southSign);
-        $northSignId = $this->signRepository->findIdByName($northSign);
-
-        if (!$southSignId || !$northSignId) {
-            throw new Exception("Знак не найден в базе данных");
-        }
-
-        $axisId = $this->axisRepository->findIdBySigns($southSignId, $northSignId);
+        $axisId = $this->axisService->findBySigns($southSign, $northSign);
 
         if (!$axisId) {
             throw new Exception("Ось не найдена");
         }
 
-        $this->session->set(SessionKeys::AXIS_ID, $axisId);
-        $this->session->set(SessionKeys::BIRTH_DATETIME, $birthDate . ' ' . $birthTime . ':00');
+        $this->saveCalculationToSession(
+            $axisId,
+            $birthDate,
+            $birthTime
+        );
 
-        $rows = $this->purposeRepository->findByAxisId($axisId);
-
-        $purpose = $this->structurePurpose($rows);
+        $purpose = $this->getPurpose($axisId);
 
         return new PurposeResult(
             southSign: $southSign,
@@ -91,34 +62,20 @@ class PurposeService {
     public function getForUser(int $userId): PurposeResult {
         $user = $this->userRepository->findById($userId);
 
-        if ($user && $user[UserKeys::AXIS_ID]) {
-            $userAxisId = $user[UserKeys::AXIS_ID];
-            $axisData = $this->axisRepository->findSignsById($userAxisId);
-
-            if (! $axisData) {
-                throw new Exception("Ось пользователя не найдена");
-            }
-            $southSignId = $axisData[AxisKeys::SOUTH_SIGN_ID];
-            $northSignId = $axisData[AxisKeys::NORTH_SIGN_ID];
-
-            $southSignName = $this->signRepository->findNameById($southSignId);
-            $northSignName = $this->signRepository->findNameById($northSignId);
-
-            if(! $southSignName || !$northSignName) {
-                throw new Exception("Найдены неккоректные узлы");
-            }
-
-            $rows = $this->purposeRepository->findByAxisId($userAxisId);
-
-            $purpose = $this->structurePurpose($rows);
-
-            return new PurposeResult(
-                southSign: $southSignName,
-                northSign: $northSignName,
-                purpose: $purpose);
-        } else {
-            throw new Exception("Предназначение еще не определено");
+        if (!$user || !$user[UserKeys::AXIS_ID]) {
+            throw new Exception('Предназначение еще не определено');
         }
+
+        $axisId = (int) $user[UserKeys::AXIS_ID];
+        
+        $signs = $this->axisService->getSigns($axisId);
+
+        $purpose = $this->getPurpose($axisId);
+
+        return new PurposeResult(
+            southSign: $signs->southSign,
+            northSign: $signs->northSign,
+            purpose: $purpose);
     }
 
     public function saveToProfile(int $axisId, string $birthDatetime, int $userId): void {
@@ -133,25 +90,55 @@ class PurposeService {
         return $user[UserKeys::AXIS_ID];
     }
 
-    private function structurePurpose(array $rows): array {
-        $structuredResult = [];
-        foreach ($rows as $row) {
-            $nodeId = $row[PurposeKeys::NODE_ID];
+    private function getPurpose(int $axisId): array {
+        $rows = $this->purposeRepository->findByAxisId($axisId);
 
-            if(!isset($structuredResult[$nodeId])) {
-                $structuredResult[$nodeId] = [
-                    'title' => $row[PurposeKeys::TITLE],
-                    'description' => $row[PurposeKeys::DESCRIPTION],
-                    'conclusion' => $row[PurposeKeys::CONCLUSION],
-                    'traits' => []
-                ];
-            }
+        $purpose = $this->purposeBuilder->build($rows);
 
-            if ($row[PurposeKeys::CONTENT]) {
-                $structuredResult[$nodeId]['traits'] [] = $row[PurposeKeys::CONTENT];
-            }
+        return $purpose;
+    }
+
+    private function calculateEphemeris(
+        string $birthDate,
+        string $birthTime,
+        string $timezone
+    ): array {
+        $date = new DateTime($birthDate);
+
+        $time = DateTime::createFromFormat('H:i', $birthTime);
+
+        if ($time === false) {
+            throw new Exception('Некорректное время');
         }
 
-        return array_values($structuredResult);
+        $timezoneObject = new DateTimeZone($timezone);
+
+        $datetime = new DateTime(
+            $birthDate . ' ' . $birthTime,
+            $timezoneObject
+        );
+
+        $offset = $timezoneObject->getOffset($datetime) / 3600;
+
+        return $this->ephemeris->getTrueNode(
+            (int) $date->format('Y'),
+            (int) $date->format('m'),
+            (int) $date->format('d'),
+            (int) $time->format('H'),
+            (int) $time->format('i'),
+            $offset
+        );
+    }
+
+    private function saveCalculationToSession(
+        int $axisId,
+        string $birthDate,
+        string $birthTime
+    ): void {
+        $this->purposeSession->setAxisId($axisId);
+
+        $this->purposeSession->setBirthDatetime(
+            $birthDate . ' ' . $birthTime . ':00'
+        );
     }
 }
