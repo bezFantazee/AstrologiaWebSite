@@ -3,11 +3,11 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Repositories\UserRepository;
-use App\Constants\Database\UserKeys;
 use App\DTO\LoginPurposeData;
 use App\DTO\LoginResult;
 use App\DTO\RegisterResult;
 use App\DTO\RegistrationData;
+use App\DTO\User;
 use App\Http\Session\AuthSession;
 use App\Http\Session\PurposeSession;
 use DateTimeZone;
@@ -31,13 +31,13 @@ class AuthService {
             return null;
         }
 
-        $this->authSession->start((int) $user[UserKeys::ID]);
+        $this->authSession->start((int) $user->id);
 
         return $this->buildLoginResult($user);
     }
 
     public function register(
-        string $username,
+        string $userName,
         string $email,
         string $password,
         string $birthDate,
@@ -63,13 +63,16 @@ class AuthService {
         );
 
         $userId = $this->userRepository->create(
-            $username,
-            $email,
-            $passwordHash,
-            $registrationData->fullDatetime,
-            $registrationData->timezone,
-            $registrationData->timezoneOffset,
-            $axisId
+            new User(
+                id: 0,
+                userName:$userName,
+                email:$email,
+                password:$passwordHash,
+                birthDatetime:$registrationData->fullDatetime,
+                axisId:$axisId,
+                timezoneName:$registrationData->timezone,
+                timezoneOffset:$registrationData->timezoneOffset,
+            )
         );
 
         $this->authSession->start($userId);
@@ -80,14 +83,14 @@ class AuthService {
     private function authenticate(
         string $email,
         string $password
-    ): ?array {
+    ): ?User {
         $user = $this->userRepository->findByEmail($email);
 
         if ($user === null) {
             return null;
         }
 
-        if (!password_verify($password, $user[UserKeys::PASSWORD])) {
+        if (!password_verify($password, $user->password)) {
             return null;
         }
 
@@ -95,13 +98,13 @@ class AuthService {
     }
 
 
-    private function restorePurposeToSession(array $user): LoginPurposeData
+    private function restorePurposeToSession(User $user): LoginPurposeData
     {
         $axisId = $this->purposeSession->getAxisId();
         $birthDatetime = $this->purposeSession->getBirthDatetime();
 
-        $savedAxisId = $user[UserKeys::AXIS_ID] ?? null;
-        $savedBirthDatetime = $user[UserKeys::BIRTH_DATETIME] ?? null;
+        $savedAxisId = $user->axisId ?? null;
+        $savedBirthDatetime = $user->birthDatetime ?? null;
 
         if ($axisId === null && $savedAxisId !== null) {
             $axisId = (int) $savedAxisId;
@@ -125,9 +128,9 @@ class AuthService {
         );
     }
 
-    private function buildLoginResult(array $user): LoginResult
+    private function buildLoginResult(User $user): LoginResult
     {
-        $savedAxisId = $user[UserKeys::AXIS_ID] ?? null;
+        $savedAxisId = $user->axisId ?? null;
 
         $purposeData = $this->restorePurposeToSession($user);
 
@@ -140,7 +143,7 @@ class AuthService {
             (int) $savedAxisId !== (int) $axisId;
 
         return new LoginResult(
-            userId: (int) $user[UserKeys::ID],
+            userId: (int) $user->id,
             axisId: $axisId !== null ? (int) $axisId : null,
             birthDatetime: $birthDatetime,
             needConfirm: $needConfirm

@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Repositories\PurposeRepository;
 use App\Repositories\UserRepository;
 use App\Constants\EphemerisKeys;
-use App\Constants\Database\UserKeys;
 use App\Contracts\EphemerisInterface;
 use App\DTO\PurposeResult;
 use App\Http\Session\PurposeSession;
@@ -62,11 +61,11 @@ class PurposeService {
     public function getForUser(int $userId): PurposeResult {
         $user = $this->userRepository->findById($userId);
 
-        if (!$user || !$user[UserKeys::AXIS_ID]) {
+        if (!$user || !$user->axisId) {
             throw new Exception('Предназначение еще не определено');
         }
 
-        $axisId = (int) $user[UserKeys::AXIS_ID];
+        $axisId = (int) $user->axisId;
         
         $signs = $this->axisService->getSigns($axisId);
 
@@ -87,7 +86,7 @@ class PurposeService {
         if(! $user) {
             return null;
         }
-        return $user[UserKeys::AXIS_ID];
+        return $user->axisId;
     }
 
     private function getPurpose(int $axisId): array {

@@ -34,19 +34,12 @@ final class AxisService {
     public function getSigns(int $axisId): AxisSigns {
         $axisData = $this->axisRepository->findSignsById($axisId);
 
-        if (! $axisData) {
-            throw new Exception("Ось пользователя не найдена");
-        }
-        
-        $southSignId = $axisData[AxisKeys::SOUTH_SIGN_ID];
-        $northSignId = $axisData[AxisKeys::NORTH_SIGN_ID];
-
-        $southSignName = $this->signRepository->findNameById($southSignId);
-        $northSignName = $this->signRepository->findNameById($northSignId);
-
-        if(!$southSignId === null || $northSignId === null) {
+        if(!$axisData->southSignId === null || $axisData->northSignId === null) {
             throw new Exception("Найдены неккоректные узлы");
         }
+
+        $southSignName = $this->signRepository->findNameById($axisData->southSignId);
+        $northSignName = $this->signRepository->findNameById($axisData->northSignId);
 
         return new AxisSigns(
             southSign: $southSignName,

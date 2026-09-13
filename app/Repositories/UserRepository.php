@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 namespace App\Repositories;
+
+use App\Constants\Database\UserKeys;
+use App\DTO\User;
 use PDO;
 
 final class UserRepository {
@@ -9,8 +12,7 @@ final class UserRepository {
         private PDO $pdo
     ) {}
 
-    public function findById(int $id): ?array
-    {
+    public function findById(int $id): ?User {
         $stmt = $this->pdo->prepare("
             SELECT
                 id,
@@ -18,8 +20,6 @@ final class UserRepository {
                 email,
                 password,
                 birth_datetime,
-                timezone_name,
-                timezone_offset,
                 axis_id
             FROM users
             WHERE id = ?
@@ -29,12 +29,22 @@ final class UserRepository {
 
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return $user ?: null;
+        if ($user === false) {
+            return null;
+        }
+
+        return new User(
+            id: $user[UserKeys::ID],
+            userName: $user[UserKeys::USERNAME],
+            email: $user[UserKeys::EMAIL],
+            password: $user[UserKeys::PASSWORD],
+            birthDatetime: $user[UserKeys::BIRTH_DATETIME],
+            axisId: $user[UserKeys::AXIS_ID]
+        );
     }
 
 
-    public function findByEmail(string $email): ?array
-    {
+    public function findByEmail(string $email): ?User {
         $stmt = $this->pdo->prepare("
             SELECT
                 id,
@@ -42,8 +52,6 @@ final class UserRepository {
                 email,
                 password,
                 birth_datetime,
-                timezone_name,
-                timezone_offset,
                 axis_id
             FROM users
             WHERE email = ?
@@ -53,17 +61,22 @@ final class UserRepository {
 
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return $user ?: null;
+        if ($user === false) {
+            return null;
+        }
+
+        return new User(
+            id: $user[UserKeys::ID],
+            userName: $user[UserKeys::USERNAME],
+            email: $user[UserKeys::EMAIL],
+            password: $user[UserKeys::PASSWORD],
+            birthDatetime: $user[UserKeys::BIRTH_DATETIME],
+            axisId: $user[UserKeys::AXIS_ID]
+        );
     }
 
     public function create(
-        string $username,
-        string $email,
-        string $passwordHash,
-        string $birthDatetime,
-        string $timezone,
-        float $timezoneOffset,
-        ?int $axisId
+        User $user
     ): int {
         $stmt = $this->pdo->prepare("
             INSERT INTO users (
@@ -79,13 +92,13 @@ final class UserRepository {
         ");
 
         $stmt->execute([
-            $username,
-            $email,
-            $passwordHash,
-            $birthDatetime,
-            $timezone,
-            $timezoneOffset,
-            $axisId
+            $user->userName,
+            $user->email,
+            $user->password,
+            $user->birthDatetime,
+            $user->timezoneName,
+            $user->timezoneOffset,
+            $user->axisId
         ]);
 
         return (int) $this->pdo->lastInsertId();

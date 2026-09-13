@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace App\Repositories;
 
+use App\Constants\Database\AxisKeys;
+use App\DTO\Axis;
 use PDO;
 
 final class AxisRepository {
@@ -31,11 +33,14 @@ final class AxisRepository {
             : null;
     }
 
-    public function findSignsById(int $axisId): ?array {
+    public function findSignsById(int $axisId): Axis {
         $stmt = $this->pdo->prepare("SELECT south_sign_id, north_sign_id FROM axis WHERE id = ?");
         $stmt->execute([$axisId]);
         $axisData = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return $axisData;
+        return new Axis(
+            southSignId: $axisData[AxisKeys::SOUTH_SIGN_ID],
+            northSignId: $axisData[AxisKeys::NORTH_SIGN_ID]
+        );
     }
 }
