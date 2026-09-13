@@ -11,8 +11,6 @@ use App\Controllers\PurposeController;
 use App\Container\Container;
 use App\Controllers\AuthController;
 use App\Repositories\UserRepository;
-use App\Repositories\SignRepository;
-use App\Repositories\AxisRepository;
 use App\Repositories\PurposeRepository;
 use App\Infrastructure\SwissEphemeris;
 use App\Services\AuthService;
@@ -26,6 +24,9 @@ use App\Http\Middleware\AuthMiddleware;
 use App\Http\Middleware\AuthPageMiddleware;
 use App\Http\Session\PurposeSession;
 use App\Http\Session\SessionManager;
+use App\Repositories\AxisRepository;
+use App\Repositories\SignRepository;
+use App\Services\AxisService;
 use App\Services\SiteLayoutService;
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -140,19 +141,21 @@ $container->set(
     PurposeController::class,
     function ($container) use ($pdo) {
         $userRepository = new UserRepository($pdo);
-        $signRepository = new SignRepository($pdo);
-        $axisRepository = new AxisRepository($pdo);
         $purposeRepository = new PurposeRepository($pdo);
 
+        $axisRepository = new AxisRepository($pdo);
+        $signRepository = new SignRepository($pdo);
+
         $ephemeris = new SwissEphemeris();
+        $axisService = new AxisService($axisRepository, $signRepository);
 
         $purposeService = new PurposeService(
             $ephemeris,
-            $signRepository,
-            $axisRepository,
             $purposeRepository,
             $userRepository,
-            $container->get(SessionManager::class)
+            $container->get(PurposeSession::class),
+            $container->get(SessionManager::class),
+            $axisService
         );
 
         return new PurposeController(
