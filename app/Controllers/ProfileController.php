@@ -22,7 +22,7 @@ class ProfileController {
         );
 
         if ($user === null) {
-            header('Location: index.php?page=main');
+            header('Location: /');
             exit;
         }
 

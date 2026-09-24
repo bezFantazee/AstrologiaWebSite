@@ -7,7 +7,11 @@ error_reporting(E_ALL);
 
 require __DIR__ . '/../config/bootstrap.php';
 
-$pageRouter = require __DIR__ . '/../app/Routing/PageRouter.php';
+use App\Routing\Router;
 
-$pageRouter($container);
-?>
+$router = new Router($container);
+
+$registerRoutes = require __DIR__ . '/../config/routes.php';
+$registerRoutes($router);
+
+$router->dispatch();

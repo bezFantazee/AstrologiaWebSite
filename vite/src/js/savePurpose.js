@@ -12,7 +12,7 @@ function openConfirmModal(axisId, birthDatetime) {
     if (result) {
         saveAxis(axisId, birthDatetime);
     } else {
-        window.location.href = '/index.php?page=profile';
+        window.location.href = '/profile';
     }
 }
 
@@ -30,7 +30,7 @@ async function saveAxis(axisId, birthDatetime) {
 
         if (result.success) {
             console.log("Сохранено");
-            window.location.href = '/index.php?page=profile'; 
+            window.location.href = '/profile'; 
         }
     } catch (error) {
         console.error("Ошибка сохранения", error);

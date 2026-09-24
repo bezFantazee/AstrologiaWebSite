@@ -4,8 +4,41 @@ use App\Controllers\PurposeController;
 use App\Routing\Router;
 use App\Controllers\AuthController;
 use App\Http\Middleware\AuthMiddleware;
+use App\Controllers\MainController;
+use App\Controllers\ProfileController;
+use App\Controllers\ServicesController;
+use App\Http\Middleware\AuthPageMiddleware;
+use App\Controllers\AuthPageController;
 
 return function (Router $router): void {
+    // Web pages
+    $router->get(
+        '/',
+        [MainController::class, 'index']
+    );
+
+    $router->get(
+        '/profile',
+        [ProfileController::class, 'index'],
+        [AuthPageMiddleware::class]
+    );
+
+    $router->get(
+        '/services',
+        [ServicesController::class, 'index']
+    );
+
+    $router->get(
+        '/login',
+        [AuthPageController::class, 'showLogin']
+    );
+
+    $router->get(
+        '/register',
+        [AuthPageController::class, 'showRegister']
+    );
+
+    //API
     $router->get(
         '/api/purpose/status',
         [PurposeController::class, 'status'],

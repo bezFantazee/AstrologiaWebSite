@@ -42,7 +42,7 @@
             <div class="services-section hidden">
                 <p class="base-text services-text">Для получения подробного разбора, ознакомьтесь со списком предлагаемых услуг</p>
 
-                <a href="/index.php?page=services" class="button services-button">Перейти к услугам</a>
+                <a href="/services" class="button services-button">Перейти к услугам</a>
             </div>
         </div>
 </main>

@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (data.success) {
                 window.location.href =
-                    '/index.php?page=main';
+                    '/main';
             }
         } catch (error) {
             console.error('Ошибка выхода:', error);

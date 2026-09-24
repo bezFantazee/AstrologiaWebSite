@@ -25,7 +25,7 @@
             <div id="error-container" style="display:none;">
                 <p class="base-text" id="error-message"></p>
                 <p class="base-text">Нет аккаунта?<br><br>
-                    <a class="button error-button" id="error-link" href="/index.php?page=register">
+                    <a class="button error-button" id="error-link" href="/register">
                         Зарегистрироваться
                     </a>
                 </p>

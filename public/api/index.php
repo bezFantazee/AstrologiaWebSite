@@ -1,14 +1,14 @@
 <?php
 
-declare(strict_types=1);
+// declare(strict_types=1);
 
-require_once __DIR__ . '/../../config/bootstrap.php';
+// require_once __DIR__ . '/../../config/bootstrap.php';
 
-use App\Routing\Router;
+// use App\Routing\Router;
 
-$router = new Router($container);
+// $router = new Router($container);
 
-$registerRoutes = require __DIR__ . '/../../config/routes.php';
-$registerRoutes($router);
+// $registerRoutes = require __DIR__ . '/../../config/routes.php';
+// $registerRoutes($router);
 
-$router->dispatch();
+// $router->dispatch();

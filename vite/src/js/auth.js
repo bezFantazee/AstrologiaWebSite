@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 // Формируем ссылку на регистрацию с email, чтобы пользователю не вводить его снова
                 errorLink.href = 
-                    `/index.php?page=register&email=${encodeURIComponent(emailInput.value)}`;
+                    `/register?email=${encodeURIComponent(emailInput.value)}`;
 
                 // Показываем блок с ошибкой
                 errorContainer.style.display = 'block';

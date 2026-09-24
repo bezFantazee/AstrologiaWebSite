@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if(data.success) {
                 window.location.href = 
-                '/index.php?page=profile';
+                '/profile';
                 return;
             }
 

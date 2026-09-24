@@ -101,7 +101,7 @@ declare(strict_types=1);
                             <path d="M400 425C482.843 425 550 357.843 550 275C550 192.157 482.843 125 400 125C317.157 125 250 192.157 250 275C250 357.843 317.157 425 400 425Z" stroke="#CF968E" stroke-width="50" stroke-miterlimit="10" stroke-linejoin="round" />
                         </svg>
                     <?php else: ?>
-                        <a href="/index.php?page=profile"><svg class="hero-nav-profile-icon" width="50" height="50" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <a href="/profile"><svg class="hero-nav-profile-icon" width="50" height="50" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M400 775C607.107 775 775 607.107 775 400C775 192.893 607.107 25 400 25C192.893 25 25 192.893 25 400C25 607.107 192.893 775 400 775Z" stroke="#CF968E" stroke-width="50" stroke-miterlimit="10" stroke-linejoin="round" />
                             <path d="M650 675C650 536.925 538.075 425 400 425C261.925 425 150 536.925 150 675" stroke="#CF968E" stroke-width="50" stroke-miterlimit="10" stroke-linejoin="round" />
                             <path d="M400 425C482.843 425 550 357.843 550 275C550 192.157 482.843 125 400 125C317.157 125 250 192.157 250 275C250 357.843 317.157 425 400 425Z" stroke="#CF968E" stroke-width="50" stroke-miterlimit="10" stroke-linejoin="round" />
@@ -118,7 +118,7 @@ declare(strict_types=1);
                     <?php endif; ?>
                 </div>
 
-                <a href="/index.php?page=services" class="nav-accent-link">перейти к услугам</a>
+                <a href="/services" class="nav-accent-link">перейти к услугам</a>
             </div>
     </div>
 </header>
