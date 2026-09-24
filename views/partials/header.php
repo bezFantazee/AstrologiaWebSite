@@ -86,7 +86,7 @@ declare(strict_types=1);
                         </nav>
                     </div>
                     
-                    <a href="index.php?page=main"><svg class="hero-nav-home-icon" width="557" height="612" viewBox="0 0 557 612" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <a href="/"><svg class="hero-nav-home-icon" width="557" height="612" viewBox="0 0 557 612" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path fill-rule="evenodd" clip-rule="evenodd" d="M330.284 70.8838C301.264 43.0385 255.447 43.0385 226.427 70.8838L72.2129 218.862C68.4346 222.486 65.8929 227.209 64.9483 232.359C46.4773 333.089 45.1139 436.209 60.9153 537.393L64.6659 561.409H163.881V354.366C163.881 340.556 175.074 329.366 188.881 329.366H367.83C381.637 329.366 392.83 340.556 392.83 354.366V561.409H492.044L495.794 537.393C511.597 436.209 510.234 333.089 491.76 232.359C490.817 227.209 488.277 222.486 484.497 218.862L330.284 70.8838ZM191.809 34.8065C240.174 -11.6022 316.537 -11.6022 364.9 34.8065L519.114 182.784C530.467 193.677 538.104 207.867 540.94 223.343C560.427 329.596 561.864 438.376 545.197 545.106L539.17 583.689C536.677 599.646 522.937 611.409 506.787 611.409H367.83C354.02 611.409 342.83 600.216 342.83 586.409V379.366H213.88V586.409C213.88 600.216 202.688 611.409 188.881 611.409H49.9236C33.7743 611.409 20.0313 599.646 17.5396 583.689L11.5143 545.106C-5.15407 438.376 -3.71607 329.596 15.7683 223.343C18.6063 207.867 26.2423 193.677 37.5946 182.784L191.809 34.8065Z" fill="#CF968E" />
                     </svg></a>
                     
@@ -101,7 +101,7 @@ declare(strict_types=1);
                             <path d="M400 425C482.843 425 550 357.843 550 275C550 192.157 482.843 125 400 125C317.157 125 250 192.157 250 275C250 357.843 317.157 425 400 425Z" stroke="#CF968E" stroke-width="50" stroke-miterlimit="10" stroke-linejoin="round" />
                         </svg>
                     <?php else: ?>
-                        <a href="index.php?page=profile"><svg class="hero-nav-profile-icon" width="50" height="50" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <a href="/index.php?page=profile"><svg class="hero-nav-profile-icon" width="50" height="50" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M400 775C607.107 775 775 607.107 775 400C775 192.893 607.107 25 400 25C192.893 25 25 192.893 25 400C25 607.107 192.893 775 400 775Z" stroke="#CF968E" stroke-width="50" stroke-miterlimit="10" stroke-linejoin="round" />
                             <path d="M650 675C650 536.925 538.075 425 400 425C261.925 425 150 536.925 150 675" stroke="#CF968E" stroke-width="50" stroke-miterlimit="10" stroke-linejoin="round" />
                             <path d="M400 425C482.843 425 550 357.843 550 275C550 192.157 482.843 125 400 125C317.157 125 250 192.157 250 275C250 357.843 317.157 425 400 425Z" stroke="#CF968E" stroke-width="50" stroke-miterlimit="10" stroke-linejoin="round" />
@@ -118,7 +118,7 @@ declare(strict_types=1);
                     <?php endif; ?>
                 </div>
 
-                <a href="index.php?page=services" class="nav-accent-link">перейти к услугам</a>
+                <a href="/index.php?page=services" class="nav-accent-link">перейти к услугам</a>
             </div>
     </div>
 </header>

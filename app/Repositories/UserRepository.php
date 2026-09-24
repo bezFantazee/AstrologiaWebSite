@@ -109,15 +109,18 @@ final class UserRepository {
         $stmt->execute([$axisId, $birthDatetime, $userId]);
     }
 
-    public function findAxisIdById(int $userId): ?int {
+    public function findAxisIdById(int $userId): ?int
+    {
         $stmt = $this->pdo->prepare("
-            SELECT
-                axis_id
+            SELECT axis_id
             FROM users
             WHERE id = ?
         ");
+
         $stmt->execute([$userId]);
 
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        $axisId = $stmt->fetchColumn();
+
+        return $axisId !== false ? (int) $axisId : null;
     }
 }

@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import { resolve } from 'path';
 
 export default defineConfig({
-    base: './',
+    base: '/',
     root: 'src',
     build: {
         outDir: '../../public',
@@ -16,6 +16,9 @@ export default defineConfig({
         }
     },
     server: {
-        origin: 'http://localhost:5173'
+        origin: 'http://localhost:5173',
+        cors: {
+            origin: 'http://astrologia.local'
+        }
     }
 });

@@ -12,13 +12,13 @@ function openConfirmModal(axisId, birthDatetime) {
     if (result) {
         saveAxis(axisId, birthDatetime);
     } else {
-        window.location.href = '/astrologiaWebSite/index.php?page=profile';
+        window.location.href = '/index.php?page=profile';
     }
 }
 
 async function saveAxis(axisId, birthDatetime) {
     try {
-        const response = await fetch('/astrologiaWebSite/api/purpose/save', {
+        const response = await fetch('/api/purpose/save', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -30,7 +30,7 @@ async function saveAxis(axisId, birthDatetime) {
 
         if (result.success) {
             console.log("Сохранено");
-            window.location.href = '/astrologiaWebSite/index.php?page=profile'; 
+            window.location.href = '/index.php?page=profile'; 
         }
     } catch (error) {
         console.error("Ошибка сохранения", error);

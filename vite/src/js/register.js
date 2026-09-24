@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const response = await fetch(
-                '/astrologiaWebSite/api/register',
+                '/api/register',
                 {
                     method: 'POST',
                     body: formData
@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if(data.success) {
                 window.location.href = 
-                '/astrologiaWebSite/index.php?page=profile';
+                '/index.php?page=profile';
                 return;
             }
 

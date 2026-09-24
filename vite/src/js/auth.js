@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (event.target && event.target.id === 'auth-button' || event.target.closest('#auth-button')) {
             try {
                 console.log('click');
-                const response = await fetch('/astrologiaWebSite/api/purpose/status');
+                const response = await fetch('/api/purpose/status');
                 const data = await response.json();
                 console.log(data);
 
@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const formData = new FormData(form);
             formData.append('login', '1');
 
-            const response = await fetch('/astrologiaWebSite/api/auth', {
+            const response = await fetch('/api/auth', {
                 method: 'POST',
                 body: formData
             });
@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 // Формируем ссылку на регистрацию с email, чтобы пользователю не вводить его снова
                 errorLink.href = 
-                    `/astrologiaWebSite/index.php?page=register&email=${encodeURIComponent(emailInput.value)}`;
+                    `/index.php?page=register&email=${encodeURIComponent(emailInput.value)}`;
 
                 // Показываем блок с ошибкой
                 errorContainer.style.display = 'block';

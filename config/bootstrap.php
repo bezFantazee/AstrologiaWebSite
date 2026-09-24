@@ -29,6 +29,7 @@ use App\Repositories\AxisRepository;
 use App\Repositories\SignRepository;
 use App\Services\AxisService;
 use App\Services\SiteLayoutService;
+use App\Services\PurposeBuilder;
 
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.use_strict_mode', '1');
@@ -161,7 +162,7 @@ $container->set(
             $purposeRepository,
             $userRepository,
             $container->get(PurposeSession::class),
-            $container->get(SessionManager::class),
+            new PurposeBuilder(),
             $axisService
         );
 

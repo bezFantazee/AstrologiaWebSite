@@ -12,7 +12,7 @@ final class AuthPageMiddleware implements MiddlewareInterface {
 
     public function handle(callable $next): void {
         if(!$this->authSession->isAuthenticated()) {
-            header('Location: /astrologiaWebSite/index.php?page=main');
+            header('Location: /');
             exit;
         }
 

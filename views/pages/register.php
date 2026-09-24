@@ -79,7 +79,7 @@ declare(strict_types=1);
 
                 <p class="base-text">
                     Уже есть аккаунт?<br><br>
-                    <a class="button error-button" href="index.php?page=login">
+                    <a class="button error-button" href="/index.php?page=login">
                         Войти
                     </a>
                 </p>

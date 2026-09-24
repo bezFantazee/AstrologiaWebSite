@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } 
 
     try {
-        const response = await fetch('/astrologiaWebSite/api/purpose/get');
+        const response = await fetch('/api/purpose/get');
         if (!response.ok) {
             throw new Error(`Ошибка сервера: ${response.status}`);
         }
@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     logoutButton?.addEventListener('click', async () => {
         try {
-            const response = await fetch('/astrologiaWebSite/api/logout', {
+            const response = await fetch('/api/logout', {
                 method: 'POST'
             });
 
@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (data.success) {
                 window.location.href =
-                    '/astrologiaWebSite/index.php?page=main';
+                    '/index.php?page=main';
             }
         } catch (error) {
             console.error('Ошибка выхода:', error);

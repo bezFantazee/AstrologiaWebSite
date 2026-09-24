@@ -60,12 +60,6 @@ class Router {
             PHP_URL_PATH
         );
 
-        $basePath = '/astrologiaWebSite';
-
-        if (str_starts_with($path, $basePath)) {
-            $path = substr($path, strlen($basePath));
-        }
-
         return $path ?: '/';
     }
 
