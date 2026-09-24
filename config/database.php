@@ -42,3 +42,5 @@ $pdo = new PDO(
         PDO::ATTR_EMULATE_PREPARES => false,
     ]
 );
+
+return $pdo;

@@ -40,13 +40,55 @@ require_once __DIR__ . '/database.php';
 
 $container = new Container();
 
+// ====================
+// Infrastructure
+// ====================
+
+$container->set(PDO::class, function () {
+    return require __DIR__ . '/database.php';
+});
+
+$container->set(
+    SessionManager::class,
+    fn () => new SessionManager()
+);
+
 $container->set(
     EphemerisInterface::class,
+    fn () => new SwissEphemeris()
+);
+
+$container->set(
+    View::class,
     function () {
-        return new SwissEphemeris();
+        return new View();
     }
 );
 
+
+// ====================
+// Sessions
+// ====================
+
+$container->set(
+    AuthSession::class,
+    function ($container) {
+        return new AuthSession(
+            $container->get(SessionManager::class)
+        );
+    }
+);
+
+$container->set(
+    PurposeSession::class,
+    function ($container) {
+        return new PurposeSession(
+            $container->get(SessionManager::class)
+        );
+    }
+);
+
+//Middleware
 $container->set(
     AuthMiddleware::class,
     function ($container) {
@@ -65,129 +107,137 @@ $container->set(
     }
 );
 
+
+// ====================
+// Repositories
+// ====================
+
 $container->set(
-    AuthPageController::class,
-    function ($container) {
-        return new AuthPageController(
-            $container->get(View::class),
-            $container->get(SessionManager::class)
-        );
-    }
+    UserRepository::class,
+    fn ($container) => new UserRepository(
+        $container->get(PDO::class)
+    )
 );
 
 $container->set(
-    View::class,
-    function () {
-        return new View();
-    }
+    PurposeRepository::class,
+    fn ($container) => new PurposeRepository(
+        $container->get(PDO::class)
+    )
 );
 
 $container->set(
-    SessionManager::class,
-    function() {
-        return new SessionManager();
-    }
+    AxisRepository::class,
+    fn ($container) => new AxisRepository(
+        $container->get(PDO::class)
+    )
 );
 
 $container->set(
-    AuthSession::class,
-    function() {
-        $session = new SessionManager();
-        return new AuthSession($session);
-    }
+    SignRepository::class,
+    fn ($container) => new SignRepository(
+        $container->get(PDO::class)
+    )
+);
+
+
+// ====================
+// Services
+// ====================
+
+$container->set(
+    AxisService::class,
+    fn ($container) => new AxisService(
+        $container->get(AxisRepository::class),
+        $container->get(SignRepository::class)
+    )
 );
 
 $container->set(
-    PurposeSession::class,
-    function() {
-        $session = new SessionManager();
-        return new PurposeSession($session);
-    }
+    PurposeBuilder::class,
+    fn () => new PurposeBuilder()
 );
 
 $container->set(
-    MainController::class,
-    function ($container) {
-        $siteLayoutService = new SiteLayoutService();
-
-        return new MainController(
-            $container->get(View::class),
-            $siteLayoutService,
-            $container->get(AuthSession::class)
-        );
-    }
+    SiteLayoutService::class,
+    fn () => new SiteLayoutService()
 );
 
 $container->set(
-    ServicesController::class,
-    function($container) {
-        $siteLayoutService = new SiteLayoutService();
-
-        return new ServicesController(
-            $container->get(View::class),
-            $siteLayoutService,
-            $container->get(AuthSession::class)
-        );
-    }
+    AuthService::class,
+    fn ($container) => new AuthService(
+        $container->get(UserRepository::class),
+        $container->get(AuthSession::class),
+        $container->get(PurposeSession::class)
+    )
 );
 
 $container->set(
-    ProfileController::class,
-    function ($container) use ($pdo) {
-        $userRepository = new UserRepository($pdo);
-        $siteLayoutService = new SiteLayoutService();
+    PurposeService::class,
+    fn ($container) => new PurposeService(
+        $container->get(EphemerisInterface::class),
+        $container->get(PurposeRepository::class),
+        $container->get(UserRepository::class),
+        $container->get(PurposeSession::class),
+        $container->get(PurposeBuilder::class),
+        $container->get(AxisService::class)
+    )
+);
 
-        return new ProfileController(
-            $userRepository,
-            $container->get(View::class),
-            $siteLayoutService,
-            $container->get(AuthSession::class)
-            );
-    }
+
+// ====================
+// Controllers
+// ====================
+
+$container->set(
+    AuthController::class,
+    fn ($container) => new AuthController(
+        $container->get(AuthService::class),
+        $container->get(SessionManager::class)
+    )
 );
 
 $container->set(
     PurposeController::class,
-    function ($container) use ($pdo) {
-        $userRepository = new UserRepository($pdo);
-        $purposeRepository = new PurposeRepository($pdo);
-
-        $axisRepository = new AxisRepository($pdo);
-        $signRepository = new SignRepository($pdo);
-
-        $axisService = new AxisService($axisRepository, $signRepository);
-
-        $purposeService = new PurposeService(
-            $container->get(EphemerisInterface::class),
-            $purposeRepository,
-            $userRepository,
-            $container->get(PurposeSession::class),
-            new PurposeBuilder(),
-            $axisService
-        );
-
-        return new PurposeController(
-            $purposeService,
-            $container->get(SessionManager::class),
-            $container->get(AuthSession::class)
-        );
-    }
+    fn ($container) => new PurposeController(
+        $container->get(PurposeService::class),
+        $container->get(SessionManager::class),
+        $container->get(AuthSession::class)
+    )
 );
 
 $container->set(
-    AuthController::class,
-    function ($container) use ($pdo) {
-        $userRepository = new UserRepository($pdo);
+    ProfileController::class,
+    fn ($container) => new ProfileController(
+        $container->get(UserRepository::class),
+        $container->get(View::class),
+        $container->get(SiteLayoutService::class),
+        $container->get(AuthSession::class)
+    )
+);
 
-        $authService = new AuthService(
-            $userRepository,
-            $container->get(AuthSession::class),
-            $container->get(PurposeSession::class)
-        );
+$container->set(
+    MainController::class,
+    fn ($container) => new MainController(
+        $container->get(View::class),
+        $container->get(SiteLayoutService::class),
+        $container->get(AuthSession::class)
+    )
+);
 
-        return new AuthController(
-            $authService,
-            $container->get(SessionManager::class)
-        );
-    }
+$container->set(
+    ServicesController::class,
+    fn ($container) => new ServicesController(
+        $container->get(View::class),
+        $container->get(SiteLayoutService::class),
+        $container->get(AuthSession::class)
+    )
+);
+
+$container->set(
+    AuthPageController::class,
+    fn ($container) => new AuthPageController(
+        $container->get(View::class),
+        $container->get(SessionManager::class)
+    )
 );
