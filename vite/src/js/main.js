@@ -2,7 +2,7 @@ import '../style/main.css';
 import heroPhoto from '../assets/hero_photo.JPG';
 import heroImage from '../assets/hero_image.jpg';
 
-import {postForm} from './api';
+import { calculatePurpose } from './core/api/purposeApi';
 import {renderPurpose} from './ui';
  
 
@@ -101,7 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
             formData.append('ajax', '1');
 
             try {
-                const data = await postForm('api/purpose/calculate', formData);
+                const data = await calculatePurpose(formData);
                 const container = document.getElementById('purpose-result');
                 const moon = document.getElementById('card-moon');
                 const authBtn = document.getElementById('auth-button');
@@ -200,30 +200,35 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    //появление меню профиля
+    // появление меню профиля
     const profileIcon = document.getElementById('profile-icon');
     const profileModal = document.getElementById('profile-modal');
-
     const profileCloseBtn = document.getElementById('profile-close-btn');
 
-    profileIcon.addEventListener('click', (event) => {
-        event.stopPropagation();
-        profileModal.classList.toggle('active');
-    });
+    if (profileIcon && profileModal && profileCloseBtn) {
 
-    profileCloseBtn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        profileModal.classList.toggle('active');
-    });
+        profileIcon.addEventListener('click', (event) => {
+            event.stopPropagation();
+            profileModal.classList.toggle('active');
+        });
 
-    document.addEventListener('click', (event) => {
-        const isClickInsideModal = profileModal.contains(event.target);
-        const isClickOnIcon = profileIcon.contains(event.target);
+        profileCloseBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            profileModal.classList.toggle('active');
+        });
 
-        if (!isClickInsideModal && !isClickOnIcon) {
-            profileModal.classList.remove('active');
-        }
-    });
+        document.addEventListener('click', (event) => {
+            const isClickInsideModal =
+                profileModal.contains(event.target);
+
+            const isClickOnIcon =
+                profileIcon.contains(event.target);
+
+            if (!isClickInsideModal && !isClickOnIcon) {
+                profileModal.classList.remove('active');
+            }
+        });
+    }
 });
 
 //закрепление поля навинации

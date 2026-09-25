@@ -1,3 +1,5 @@
+import { savePurpose } from "./core/api/purposeApi";
+
 export function handleAxisLogic(data) {
     if (data.need_confirm) {
         console.log("ok");
@@ -18,15 +20,12 @@ function openConfirmModal(axisId, birthDatetime) {
 
 async function saveAxis(axisId, birthDatetime) {
     try {
-        const response = await fetch('/api/purpose/save', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ axis_id: axisId, birth_datetime: birthDatetime })
-        });
-
-        const result = await response.json();
+        const result = await savePurpose(
+            JSON.stringify({
+                axis_id: axisId,
+                birth_datetime: birthDatetime
+            })
+        );
 
         if (result.success) {
             console.log("Сохранено");

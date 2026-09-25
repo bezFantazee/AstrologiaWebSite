@@ -1,3 +1,5 @@
+import { register } from "./core/api/authApi";
+
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('registerForm');
 
@@ -11,15 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const formData = new FormData(form);
 
         try {
-            const response = await fetch(
-                '/api/register',
-                {
-                    method: 'POST',
-                    body: formData
-                }
-            );
-
-            const data = await response.json();
+            const data = await register(formData);
 
             if(data.success) {
                 window.location.href = 

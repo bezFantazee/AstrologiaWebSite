@@ -1,4 +1,6 @@
 import {handleAxisLogic} from './savePurpose';
+import { getPurposeStatus } from './core/api/purposeApi';
+import { login } from './core/api/authApi';
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -6,8 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (event.target && event.target.id === 'auth-button' || event.target.closest('#auth-button')) {
             try {
                 console.log('click');
-                const response = await fetch('/api/purpose/status');
-                const data = await response.json();
+                const data = await getPurposeStatus();
                 console.log(data);
 
                 if(!data.success && data.auth_required) {
@@ -56,12 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const formData = new FormData(form);
             formData.append('login', '1');
 
-            const response = await fetch('/api/auth', {
-                method: 'POST',
-                body: formData
-            });
-
-            const data = await response.json();
+            const data = await login(formData);
 
             if (data.success) {
                 handleAxisLogic(data.data);
