@@ -9,9 +9,14 @@ async function request(url, options = {}) {
     }
 
     if (!response.ok) {
-        throw new Error(
+        const error = new Error(
             data?.error || `Ошибка HTTP: ${response.status}`
         );
+
+        error.status = response.status;
+        error.data = data;
+
+        throw error;
     }
 
     return data;

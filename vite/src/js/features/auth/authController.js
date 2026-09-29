@@ -44,7 +44,6 @@ async function checkAuthState() {
 
         if (!data.success && data.auth_required) {
             openAuthModal();
-
             hidePurposeResult();
 
             return;
@@ -54,6 +53,16 @@ async function checkAuthState() {
             handleAxisLogic(data.data);
         }
     } catch (error) {
+        if (
+            error.status === 401 &&
+            error.data?.auth_required
+        ) {
+            openAuthModal();
+            hidePurposeResult();
+
+            return;
+        }
+
         console.error(
             'Ошибка проверки авторизации:',
             error
@@ -71,7 +80,7 @@ function initAuthModal() {
             closeAuthModal();
         }
 
-        if (event.target.classList.contains('#modal-overlay')) {
+        if (event.target.classList.contains('modal-overlay')) {
             closeAuthModal();
         }
         
