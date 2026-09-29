@@ -1,49 +1,9 @@
-import { register } from "./core/api/authApi";
+import { initAuthController }
+    from './features/auth/authController.js';
 
-document.addEventListener('DOMContentLoaded', () => {
-    const form = document.getElementById('registerForm');
-
-    if(!form) {
-        return;
+document.addEventListener(
+    'DOMContentLoaded',
+    () => {
+        initAuthController();
     }
-
-    form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-
-        const formData = new FormData(form);
-
-        try {
-            const data = await register(formData);
-
-            if(data.success) {
-                window.location.href = 
-                '/profile';
-                return;
-            }
-
-            showError(data.error);
-        } catch (error) {
-            showError(
-                'Не удалось выполнить регистрацию'
-            );
-        }
-    });
-
-    function showError(message) {
-        const errorContainer = document.getElementById(
-            'register-error-container'
-        );
-
-        const errorMessage = document.getElementById(
-            'register-error-message'
-        );
-
-        if (!errorContainer || !errorMessage) {
-            return;
-        }
-
-        errorMessage.textContent = message;
-
-        errorContainer.style.display = 'block';
-    }
-});
+);

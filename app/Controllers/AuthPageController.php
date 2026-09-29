@@ -60,8 +60,7 @@ class AuthPageController
                 'assets' => [
                     'css' => [],
                     'js' => [
-                        'register.js',
-                        'forms.js'
+                        'register.js'
                     ]
                 ]
             ],

@@ -1,46 +1,62 @@
-import { renderPurpose } from './features/purpose/purposeRenderer.js';
-import { getPurpose } from './core/api/purposeApi.js';
-import { logout } from './core/api/authApi.js';
+import { renderPurpose }
+    from './features/purpose/purposeRenderer.js';
 
-document.addEventListener("DOMContentLoaded", async () => {
-    const profilePurposeText =
-        document.getElementById('purpose-text');
+import { getPurpose }
+    from './core/api/purposeApi.js';
 
-    if (!profilePurposeText) {
-        console.log("Место для вставки предназначения не найдено");
-        return;
-    }
+import { initAuthController }
+    from './features/auth/authController.js';
 
-    try {
-        const data = await getPurpose();
 
-        if (data.success) {
-            const html = renderPurpose(data.data);
-            profilePurposeText.innerHTML = html;
-        } else {
-            profilePurposeText.innerHTML =
-                `<p class="base-text">${data.error}</p>`;
+document.addEventListener(
+    'DOMContentLoaded',
+    async () => {
+
+        initAuthController();
+
+        const profilePurposeText =
+            document.getElementById(
+                'purpose-text'
+            );
+
+        if (!profilePurposeText) {
+            console.log(
+                'Место для вставки предназначения не найдено'
+            );
+
+            return;
         }
 
-    } catch (error) {
-        console.error("Ошибка загрузки профиля:", error);
-
-        profilePurposeText.innerHTML =
-            `<p class="base-text">Не удалось загрузить данные. Попробуйте позже.</p>`;
-    }
-
-    const logoutButton =
-        document.querySelector('#logoutButton');
-
-    logoutButton?.addEventListener('click', async () => {
         try {
-            const data = await logout();
+
+            const data =
+                await getPurpose();
 
             if (data.success) {
-                window.location.href = '/';
+
+                const html =
+                    renderPurpose(data.data);
+
+                profilePurposeText.innerHTML =
+                    html;
+
+            } else {
+
+                profilePurposeText.innerHTML =
+                    `<p class="base-text">${data.error}</p>`;
             }
+
         } catch (error) {
-            console.error('Ошибка выхода:', error);
+
+            console.error(
+                'Ошибка загрузки профиля:',
+                error
+            );
+
+            profilePurposeText.innerHTML =
+                `<p class="base-text">
+                    Не удалось загрузить данные. Попробуйте позже.
+                </p>`;
         }
-    });
-});
+    }
+);
