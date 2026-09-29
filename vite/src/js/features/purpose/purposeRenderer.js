@@ -26,3 +26,16 @@ export function renderPurpose(data) {
 
     return htmlContent;
 }
+
+export function showPurposeError(message, title = "Результат") {
+        const modal = document.getElementById('custom-alert');
+        const titleEl = document.getElementById('alert-title');
+        const textEl = document.getElementById('alert-text');
+
+        if(modal && titleEl && textEl) {
+            titleEl.innerText = title; // Заголовок обычно оставляют текстом
+            textEl.innerHTML = message; // Теперь здесь будет работать HTML
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+    }

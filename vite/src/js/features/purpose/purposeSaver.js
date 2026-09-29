@@ -1,4 +1,4 @@
-import { savePurpose } from "./core/api/purposeApi";
+import { savePurpose } from "../../core/api/purposeApi";
 
 export function handleAxisLogic(data) {
     if (data.need_confirm) {

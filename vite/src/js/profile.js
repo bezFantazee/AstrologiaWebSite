@@ -1,4 +1,4 @@
-import { renderPurpose } from './ui.js';
+import { renderPurpose } from './features/purpose/purposeRenderer.js';
 import { getPurpose } from './core/api/purposeApi.js';
 import { logout } from './core/api/authApi.js';
 
